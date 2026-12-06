@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teiler und Netze: Spannungsteiler und gemischte Schaltungen</title>
+<style>
+:root{--ink:#1b2430;--muted:#5d6b7c;--line:#d6dde6;--bg:#eef3fa;--card:#fff;--blue:#1f5fbf;--blue2:#e8f0fc;--ok:#1d7a3e;--okbg:#e4f5ea;--no:#c0392b;--nobg:#fdeceb;--tip:#fff7dc;--tipl:#e3a800;--gold:#f4b400}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(180deg,#e3edfb,#f6f9fe 260px);line-height:1.45;font-size:17px;min-height:100vh}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.titel{font-weight:bold;font-size:18px;flex:1 1 220px}
+.stat{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--blue2);border-radius:20px;padding:3px 11px;font-size:15px;white-space:nowrap}
+.chip.pts{background:var(--blue);color:#fff;font-weight:bold}
+.track{height:6px;background:var(--line)}.track i{display:block;height:100%;background:var(--ok);transition:width .4s}
+main{max-width:980px;margin:0 auto;padding:16px}
+main.center{display:flex;justify-content:center;padding-top:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 8px rgba(30,60,120,.07)}
+.start .hero{text-align:center;padding:18px 0 4px}.logo{font-size:54px}.hero h1{margin:4px 0;font-size:34px}.sub{margin:0;color:var(--muted);font-size:18px}
+h2{font-size:20px;margin:0 0 8px}.regeln{margin:0;padding-left:20px}.regeln li{margin:6px 0}
+.note{color:var(--muted);font-size:15px;margin:4px 0}
+.zeile{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+input[type=text]{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;min-width:0}
+#nm{flex:1 1 220px;font-size:20px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:#fff;padding:9px 16px}
+button:hover:not(:disabled){border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:bold}button.pri:hover:not(:disabled){background:#174c99}
+button.gross{font-size:20px;padding:12px 22px;margin-top:12px}button.sek{background:#f5f8fc}
+.levelcard{max-width:560px;text-align:center}.levelcard h1{margin:6px 0}.lvnr{color:var(--blue);font-weight:bold;text-transform:uppercase;letter-spacing:1px;font-size:14px}
+.intro{font-size:19px}.bonus{font-size:19px;color:#8a6200;background:#fff4d0;border-radius:10px;padding:8px}
+.q .thema{display:inline-block;font-size:13px;color:var(--blue);background:var(--blue2);border-radius:12px;padding:2px 10px;margin-bottom:6px}
+.zeitleiste{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}.zeitleiste i{display:block;height:100%;width:100%;background:var(--gold);transition:width .25s linear}
+.bild{text-align:center;margin:6px 0}.bild svg{max-width:100%;height:auto;max-height:340px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.frage{font-size:19px;margin:10px 0}
+.eingabe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.eingabe input{width:170px;font-size:22px;text-align:right}.einheit{font-size:20px;min-width:30px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:11px 14px;font-size:18px}
+.opt .buch{background:var(--blue2);border-radius:50%;width:28px;height:28px;flex:0 0 28px;text-align:center;font-weight:bold;line-height:28px}
+.opt:disabled{opacity:1;color:#8a96a6}.opt.ok,.opt.ok:disabled{background:var(--okbg);border-color:var(--ok);color:var(--ink);font-weight:bold}.opt.no,.opt.no:disabled{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.fb{min-height:1.4em;margin-top:10px;font-size:17px}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}.fb .det{color:var(--muted);font-size:14px}
+.aktion{margin-top:8px}
+.tippbox{background:var(--tip);border-left:5px solid var(--tipl);padding:9px 12px;margin-top:10px;border-radius:6px}
+.loes{background:#f4f7fb;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:8px 0}.loes.offen{border-color:var(--no)}
+details{margin:10px 0}summary{cursor:pointer;color:var(--blue)}
+.wackel{animation:wk .4s}@keyframes wk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ende{text-align:center}.medal{font-size:70px}.ende h1{margin:0}.rang{font-size:24px;color:var(--blue);font-weight:bold}.gross-pkt{font-size:44px;font-weight:bold;margin:6px 0}
+.ende h2{text-align:left;margin-top:18px}.tb{display:flex;align-items:center;gap:10px;margin:6px 0;text-align:left}.tn{flex:0 0 40%;font-size:15px}.bal{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bal i{display:block;height:100%}.bal i.g{background:#2e9e56}.bal i.y{background:#e3a800}.bal i.r{background:#d64a3a}.tp{width:46px;font-size:14px;text-align:right}
+.senden{margin:16px 0}textarea{width:100%;font-family:monospace;font-size:14px;border:2px solid var(--line);border-radius:8px;padding:6px}
+sub{font-size:.75em}
+@media(max-width:560px){body{font-size:16px}.hero h1{font-size:27px}.tn{flex-basis:45%}}
+
+.uhr{float:right;font-size:17px;font-weight:bold;color:var(--muted);background:#f2f5fa;border-radius:14px;padding:2px 12px}.uhr.knapp{color:#fff;background:var(--no)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ==========================================================================
+   Bauteilbibliothek Schaltzeichen (Elektrotechnik, Unterricht)
+   Quelle der Symbole: Tabellenbuch Elektrotechnik (Europa-Lehrmittel), S. 86, 87, 88, 481
+   Eine Quelle für: Simulationen (HTML/SVG) und Schaltpläne für Word (SVG -> PNG).
+
+   Koordinaten: SVG-Pixel, y nach unten. Bauteile sind senkrecht gezeichnet.
+   Jede Funktion gibt einen SVG-Textabschnitt zurück (String). Mehrere Teile mit + verketten
+   und mit SZ.svg(breite, hoehe, inhalt) zu einem vollständigen SVG machen.
+
+   Feste Regeln (siehe README):
+   - Bauteile nie um 180° drehen; Betätigung/Wirklinie immer von LINKS, Anschlussnummern rechts.
+   - Geräte unbetätigt zeichnen (closed=false bei Schließer, closed=true bei Öffner).
+   - Farben: top/bot = Farbe der Leitung oben/unten am Kontakt (rot = spannungsführend in Simulationen).
+   ========================================================================== */
+(function (root) {
+  const C = { K: '#111', RED: '#e11d1d', BLUE: '#1f5fd1', PEY: '#f2c200', PEG: '#1a9a3a', GREY: '#444', FILL: '#fff', LIVE: '#ffe3e3' };
+  const FONT = 'system-ui,Arial,sans-serif';
+
+  /* ---------- Grundbausteine ---------- */
+  const L = (x1, y1, x2, y2, c = C.K, w = 2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="square"/>`;
+  const D = (x1, y1, x2, y2, c = C.GREY) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.3" stroke-dasharray="5 3"/>`;
+  const T = (x, y, t, a = 'middle', sz = 11, f = C.K, w = 'normal') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" fill="${f}" font-weight="${w}" font-family="${FONT}">${t}</text>`;
+  const dot = (x, y, c = C.K) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`;
+  const box = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.fill || C.FILL}" stroke="${o.stroke || C.K}" stroke-width="${o.sw || 1.4}"/>`;
+  const PE = (x1, y1, x2, y2) => L(x1, y1, x2, y2, C.PEY, 3) + `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.PEG}" stroke-width="3" stroke-dasharray="6 6"/>`;
+  const svg = (w, h, inhalt, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${o.width || w}" height="${o.height || h}">${o.bg ? `<rect width="${w}" height="${h}" fill="${o.bg}"/>` : ''}${inhalt}</svg>`;
+
+  /* ---------- Antriebe (TBB S. 88): Symbol links, gestrichelte Wirklinie nach rechts bis xe ---------- */
+  const wirk = (sx, ym, xe, c) => D(sx, ym, xe, ym, c);
+  const antriebHand = (sx, ym, xe, c = C.GREY) => L(sx, ym - 9, sx, ym + 9, c, 1.6) + wirk(sx, ym, xe, c);
+  const antriebDruecken = (sx, ym, xe, c = C.GREY) => L(sx, ym - 6, sx, ym + 6, c, 1.6) + L(sx, ym - 6, sx + 5, ym - 6, c, 1.6) + L(sx, ym + 6, sx + 5, ym + 6, c, 1.6) + wirk(sx, ym, xe, c);
+  const antriebZiehen = (sx, ym, xe, c = C.GREY) => L(sx, ym - 6, sx, ym + 6, c, 1.6) + L(sx - 5, ym - 6, sx, ym - 6, c, 1.6) + L(sx - 5, ym + 6, sx, ym + 6, c, 1.6) + wirk(sx, ym, xe, c);
+  const antriebDrehen = (sx, ym, xe, c = C.K) => L(sx, ym - 12, sx, ym + 12, c, 1.6) + L(sx, ym - 12, sx + 11, ym - 12, c, 1.6) + L(sx, ym + 12, sx - 11, ym + 12, c, 1.6) + wirk(sx, ym, xe, c);
+  const antriebKippen = (sx, ym, xe, c = C.K) => L(sx, ym - 12, sx, ym + 12, c, 1.6) + L(sx - 9, ym - 12, sx + 9, ym - 12, c, 1.6) + wirk(sx, ym, xe, c);
+  /* thermische Betätigung (Bimetall) am Hilfskontakt: Wirklinie startet bei sx+10 */
+  const antriebThermisch = (sx, ym, xe, c = C.K) => `<path d="M${sx},${ym - 12} V${ym - 5} H${sx + 10} V${ym + 5} H${sx} V${ym + 12}" fill="none" stroke="${c}" stroke-width="1.6"/>` + wirk(sx + 10, ym, xe, c);
+  const ANTRIEB = { hand: antriebHand, druecken: antriebDruecken, ziehen: antriebZiehen, drehen: antriebDrehen, kippen: antriebKippen, thermisch: antriebThermisch };
+  const schaltschloss = (cx, cy) => box(cx - 8, cy - 8, 16, 16) + L(cx - 8, cy, cx + 8, cy, C.K, 1.2) + L(cx, cy - 8, cx, cy + 8, C.K, 1.2);
+
+  /* ---------- Kontakt (einzeln) ---------- */
+  /* typ 'NO' = Schließer, 'NC' = Öffner. closed = Kontakt geschlossen? top/bot = Leitungsfarbe.
+     Öffner nach TBB S. 86: obere Leitung knickt nach rechts ab (feststehender Kontakt, waagerechter Strich),
+     das Schaltmesser steigt von unten schräg nach rechts oben und liegt im Ruhezustand am Strich an.
+     Betätigt (offen) schwenkt das Messer weiter nach rechts und liegt nicht mehr am Strich an. */
+  const NCG = (yt, yb) => { const yc = yt + 10, bt = yt + 6, k = 0.42, d = k * (yb - bt); return { yc, bt, d, bw: Math.round(k * (yb - yc) + 9) }; };
+  function kontakt(o) {
+    const { x, yt, yb, typ = 'NO', closed = false } = o, top = o.top || C.K, bot = o.bot || top;
+    if (typ === 'NC') {
+      const g = NCG(yt, yb), len = Math.hypot(g.d, yb - g.bt), a = 45 * Math.PI / 180;
+      let s = L(x, yt, x, g.yc, top) + L(x, g.yc, x + g.bw, g.yc, top);
+      s += closed ? L(x, yb, x + g.d, g.bt, top === bot ? bot : top) : L(x, yb, x + len * Math.sin(a), yb - len * Math.cos(a), bot);
+      return s;
+    }
+    /* Schließer: Messer gleich lang und gleich geneigt wie beim Öffner (Neigung 0,42), aber nach links */
+    const dn = 0.42 * (yb - (yt + 6));
+    return closed ? L(x, yt, x, yb, top) : L(x, yt, x, yt + 4, top) + L(x, yb, x - dn, yt + 6, bot);
+  }
+  /* Schaltglied mit Antrieb von links, BMK und Anschlussnummern (Taster, Schalter, Hilfskontakt, Meldekontakt) */
+  function schaltglied(o) {
+    const { x, yt, yb, typ = 'NO', antrieb = 'druecken', betaetigt = false, bmk, n1, n2 } = o;
+    const closed = o.closed !== undefined ? o.closed : (typ === 'NC' ? !betaetigt : betaetigt);
+    const ym = (yt + yb) / 2, c = betaetigt ? C.RED : (antrieb === 'thermisch' ? C.K : C.GREY);
+    const sx = x - (antrieb === 'drehen' ? 36 : antrieb === 'thermisch' ? 41 : 31);
+    let s = kontakt({ x, yt, yb, typ, closed, top: o.top, bot: o.bot });
+    const xe = typ === 'NC' ? x + Math.round(0.42 * (yb - ym)) - 1 : x - Math.round(0.42 * (yb - ym)) + 1;
+    if (antrieb) s += ANTRIEB[antrieb](sx, ym, xe, c);
+    if (bmk) s += T(sx - (antrieb === 'drehen' ? 16 : 7), ym + 4, bmk, 'end', 12);
+    if (n1) { const g = NCG(yt, yb), o1 = typ === 'NC' ? g.bw + 5 : 8, y1 = typ === 'NC' ? g.yc - 3 : yt + 9, y2 = typ === 'NC' ? yb + 9 : yb - 2; s += T(x + o1, y1, n1, 'start', 9, '#333') + T(x + 8, y2, n2, 'start', 9, '#333'); }
+    return s;
+  }
+
+  /* ---------- Positions-/Näherungsschalter, Schlüsselschalter (TBB S. 88, S. 102; geprüft 04.11.2026) ---------- */
+  /* Messerende bzw. Messer-Lage: gibt Anfang A=(x,yb) und Ende B des Schaltmessers zurück (wie kontakt()). */
+  function messer(x, yt, yb, typ, bet) {
+    const bt = yt + 6, k = 0.42;
+    if (typ === 'NC') { const d = k * (yb - bt); if (!bet) return [x + d, bt]; const len = Math.hypot(d, yb - bt); return [x + len * Math.SQRT1_2, yb - len * Math.SQRT1_2]; }
+    return bet ? [x, yt] : [x - k * (yb - bt), bt];
+  }
+  /* Endschalter / Positionsschalter (TBB S. 102, Spalte „Europa“): Schaltglied mit kleinem Dreieck am Schaltmesser,
+     KEIN getrennter Antrieb, KEINE Wirklinie. typ 'NO' = Schließer, 'NC' = Öffner. Dreieck auf der linken Seite des Messers. */
+  function endschalter(o) {
+    const { x, yt, yb, typ = 'NO', betaetigt = false, bmk, n1, n2 } = o, c = betaetigt ? C.RED : C.K;
+    let s = schaltglied({ x, yt, yb, typ, antrieb: null, betaetigt, bmk, n1, n2, top: o.top, bot: o.bot });
+    const [bx, by] = messer(x, yt, yb, typ, betaetigt), vx = bx - x, vy = by - yb, l = Math.hypot(vx, vy), ux = vx / l, uy = vy / l, nx = uy, ny = -ux;
+    const P = t => [x + ux * l * t, yb + uy * l * t], a = P(0.30), b = P(0.78), m = P(0.54), ap = [m[0] + nx * 11, m[1] + ny * 11];
+    const f = v => v.map(n => Math.round(n * 10) / 10).join(',');
+    return s + `<polygon points="${f(a)} ${f(b)} ${f(ap)}" fill="#fff" stroke="${c}" stroke-width="1.5"/>`;
+  }
+  /* Näherungsbetätigung (TBB S. 88): Raute mit zwei senkrechten Strichen, je einer links und rechts der Mitte (±4 px, bis an die Rautenkante). induktiv:true = Spule darunter
+     (kleine Windungen unter der Raute, Hinweis auf induktiven Näherungsschalter). cx,cy = Mitte der Raute. */
+  function nahSign(cx, cy, c, induktiv) {
+    let s = `<polygon points="${cx - 11},${cy} ${cx},${cy - 10} ${cx + 11},${cy} ${cx},${cy + 10}" fill="#fff" stroke="${c}" stroke-width="1.5"/>` +
+      L(cx - 4, cy - 6.4, cx - 4, cy + 6.4, c, 1.3) + L(cx + 4, cy - 6.4, cx + 4, cy + 6.4, c, 1.3);
+    if (induktiv) s += `<path d="M${cx - 9},${cy + 21} a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0" fill="none" stroke="${c}" stroke-width="1.4"/>`;
+    return s;
+  }
+  /* Näherungsschalter (Schließer/Öffner) mit Betätigung von links: Raute (+ Spule), gestrichelte Wirklinie zum Schaltmesser. */
+  function naeherung(o) {
+    const { x, yt, yb, typ = 'NO', betaetigt = false, bmk, n1, n2, induktiv = true } = o, ym = (yt + yb) / 2, c = betaetigt ? C.RED : C.GREY, sx = x - 31, xe = typ === 'NC' ? x + 11 : x - 11;
+    let s = schaltglied({ x, yt, yb, typ, antrieb: null, betaetigt, bmk: null, n1, n2, top: o.top, bot: o.bot });
+    s += nahSign(sx, ym, c, induktiv) + D(sx + 11, ym, xe, ym, c);
+    if (bmk) s += T(sx - 14, ym + 4, bmk, 'end', 12);
+    return s;
+  }
+  /* Schlüsselschalter, rastend (TBB S. 88: Antrieb „abnehmbar, z. B. Schlüssel“ + Raste S. 88): Schaltglied (Schließer/Öffner) mit Schlüsselsymbol,
+     gestrichelter Wirklinie mit Raste (kleines V). */
+  function schluesselschalter(o) {
+    const { x, yt, yb, typ = 'NO', betaetigt = false, bmk, n1, n2 } = o, ym = (yt + yb) / 2, c = betaetigt ? C.RED : C.GREY, sx = x - 31, xe = typ === 'NC' ? x + 11 : x - 11;
+    let s = schaltglied({ x, yt, yb, typ, antrieb: null, betaetigt, bmk: null, n1, n2, top: o.top, bot: o.bot });
+    const kx = sx - 12;
+    s += `<circle cx="${kx}" cy="${ym - 5}" r="4.2" fill="#fff" stroke="${c}" stroke-width="1.5"/>` +
+      `<path d="M${kx - 2.8},${ym - 1.6} L${kx - 2.8},${ym + 4} L${kx - 5.5},${ym + 9} H${kx + 5.5} L${kx + 2.8},${ym + 4} L${kx + 2.8},${ym - 1.6}" fill="none" stroke="${c}" stroke-width="1.5"/>` +
+      D(kx + 6, ym, sx - 4, ym, c) + `<path d="M${sx - 4},${ym} l4,6 l4,-6" fill="none" stroke="${c}" stroke-width="1.3"/>` + D(sx + 4, ym, xe, ym, c);
+    if (bmk) s += T(kx - 8, ym + 4, bmk, 'end', 12);
+    return s;
+  }
+
+  /* ---------- Sicherung, Spule, Leuchte, Motor ---------- */
+  function sicherung(o) { const { x, yt, yb } = o, top = o.top || C.K, bot = o.bot || top, ym = (yt + yb) / 2;
+    return L(x, yt, x, ym - 14, top) + L(x, ym + 14, x, yb, bot) + box(x - 6, ym - 14, 12, 28) + L(x, ym - 14, x, ym + 14, C.K, 1.4) + (o.bmk ? T(x - 12, ym + 4, o.bmk, 'end', 12) : ''); }
+  function spule(o) { const { x, yt, w = 52, h = 24, on = false, bmk = '-Q1' } = o;
+    return box(x - w / 2, yt, w, h, { fill: on ? C.LIVE : C.FILL, sw: 1.6 }) + T(x + 5, yt - 4, o.a1 || 'A1', 'start', 9, '#333') + T(x + 5, yt + h + 11, o.a2 || 'A2', 'start', 9, '#333') + (bmk ? T(x - w / 2 - 7, yt + h / 2 + 4, bmk, 'end', 12) : ''); }
+  function meldeleuchte(o) { const { cx, cy, r = 12, on = false, bmk } = o;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? '#fff2a8' : C.FILL}" stroke="${C.K}" stroke-width="1.6"/>` + L(cx - r * .7, cy - r * .7, cx + r * .7, cy + r * .7, C.K, 1.4) + L(cx - r * .7, cy + r * .7, cx + r * .7, cy - r * .7, C.K, 1.4) + (bmk ? T(cx - r - 7, cy + 4, bmk, 'end', 12) : ''); }
+  /* Steckdose einpolig (Schutzkontakt, Nutzervorlage 02.12.2026, Steckdose_einpolig.png): Halbkreis (Rundung oben) mit waagerechtem Strich auf dem Scheitel,
+     senkrechte Zuleitung von oben. o: x = Mitte, y = y des waagerechten Strichs (Scheitel), r = Radius/halbe Strichlänge (10), yt = y des Leitungsanfangs (optional), bmk (z. B. '-X1', links) */
+  function steckdose(o) { const { x, y, r = 10, yt, bmk } = o;
+    return (yt != null ? L(x, yt, x, y, C.K) : '') + L(x - r, y, x + r, y, C.K, 2) +
+      `<path d="M ${x - r} ${y + r} A ${r} ${r} 0 0 1 ${x + r} ${y + r}" fill="none" stroke="${C.K}" stroke-width="2"/>` +
+      (bmk ? T(x - r - 8, y + r / 2 + 4, bmk, 'end', 12) : ''); }
+  /* Motor 3~: Anschlüsse U1/V1/W1 liegen auf dem Kreis; xs = x der drei Zuleitungen, yIn = y des Leitungsendes oben */
+  function motor3(o) { const { cx, cy, r = 28, xs, yIn, on = false, bmk = '-M1', farbe = C.K } = o; let s = '';
+    xs.forEach((x, i) => { const y = cy - Math.sqrt(r * r - (x - cx) * (x - cx)); s += L(x, yIn, x, y, farbe) + T(i === 0 ? x - 4 : x + 4, y - 6, ['U1', 'V1', 'W1'][i], i === 0 ? 'end' : 'start', 9, '#333'); });
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? C.LIVE : C.FILL}" stroke="${farbe}" stroke-width="2"/>` + T(cx, cy - 1, 'M', 'middle', 16, C.K, 'bold') + T(cx, cy + 14, '3~', 'middle', 11);
+    return s + (bmk ? T(cx - r - 8, cy + 4, bmk, 'end', 12) : ''); }
+
+  /* ---------- Mehrpolige Geräte (xs = x-Positionen der Pole, Reihenfolge links -> rechts) ---------- */
+  const NR = [['1', '2'], ['3', '4'], ['5', '6']];
+  /* Schütz-Hauptkontakte (nur Kontakte, Wirklinie nach links zu -Q1) */
+  function hauptkontakte3(o) { const { xs, yt, yb, closed = false, bmk = '-Q1' } = o, top = o.top || C.K, bot = o.bot || top; let s = '';
+    xs.forEach((x, i) => { s += kontakt({ x, yt, yb, closed, top, bot }) + T(x + 4, yt - 4, NR[i][0], 'start', 9, '#333') + T(x + 4, yb + 14, NR[i][1], 'start', 9, '#333'); });
+    return s + D(xs[xs.length - 1] - 4, (yt + yb) / 2, xs[0] - 30, (yt + yb) / 2) + T(xs[0] - 34, (yt + yb) / 2 + 4, bmk, 'end', 12); }
+  /* Auslöserkasten (oben Bimetall, unten I>) – Pol-Leitungen enden oben und gehen unten weiter, laufen NICHT durch */
+  function ausloeserKasten(o) { const { x1, x3, yt, h = 40 } = o, xm = (x1 + x3) / 2;
+    return box(x1 - 14, yt, x3 - x1 + 28, h) + L(x1 - 14, yt + h / 2, x3 + 14, yt + h / 2, C.K, 1.2) +
+      `<path d="M${xm - 5},${yt + 2} V${yt + 6} H${xm + 5} V${yt + 14} H${xm - 5} V${yt + 18}" fill="none" stroke="${C.K}" stroke-width="1.4"/>` + T(xm, yt + h - 5, 'I &gt;', 'middle', 11); }
+  /* Motorschutzschalter (TBB S. 481): Antrieb -> Schaltschloss -> Wirklinie durch alle Kontakte; Wirklinie nach unten zu BEIDEN Zeilen des Kastens.
+     antrieb: 'drehen' (Drehgriff), 'hand' (allgemein), 'kippen'. leistungsschalter:true setzt × an die Kontakte. uvoll:true = Unterspannungsauslöser U<.
+     Bauhöhe: yt .. yt+88 (Kontakte yt..yt+36, Kasten yt+48..yt+88). Kein Strichpunkt-Rahmen (gehört nicht zum Symbol). */
+  function mss3(o) { const { xs, yt, antrieb = 'drehen', bmk = '-F2', closed = false, uvoll = false, leistungsschalter = false } = o, top = o.top || C.K, bot = o.bot || top;
+    const yb = yt + 36, ym = (yt + yb) / 2, x1 = xs[0], x3 = xs[xs.length - 1], xl = x1 - 52, ky = yt + 48; let s = '';
+    xs.forEach((x, i) => { s += kontakt({ x, yt, yb, closed, top, bot }) + L(x, yb, x, ky, bot) + T(x + 4, yt - 6, NR[i][0], 'start', 9, '#333') + T(x + 4, ky + 54, NR[i][1], 'start', 9, '#333');
+      if (leistungsschalter) s += L(x - 4, yt + 4, x + 4, yt + 12, C.K, 1.4) + L(x + 4, yt + 4, x - 4, yt + 12, C.K, 1.4); });
+    s += ausloeserKasten({ x1, x3, yt: ky });
+    s += ANTRIEB[antrieb](xl - 34, ym, xl - 8) + schaltschloss(xl, ym) + D(xl + 8, ym, x3 - 4, ym) + T(xl - 34 - (antrieb === 'drehen' ? 16 : 7), ym + 4, bmk, 'end', 12);
+    s += D(xl, ym + 8, xl, ky + 34) + D(xl, ky + 14, x1 - 14, ky + 14) + D(xl, ky + 34, x1 - 14, ky + 34);
+    if (uvoll) s += D(xl, ky + 34, xl, ky + 50) + box(xl - 12, ky + 50, 24, 18) + T(xl, ky + 63, 'U&lt;', 'middle', 10);
+    return s; }
+  /* FI-Schutzschalter 4-polig (L1 L2 L3 N): Antrieb durch Kippen, Schaltschloss, Summenstromwandler mit Auslöser I∆. Bauhöhe yt .. yt+36 (+ Wandler darunter bis yt+69) */
+  function fi4(o) { const { xs, yt, bmk = '-F1', closed = false, farben } = o, yb = yt + 36, ym = (yt + yb) / 2, x1 = xs[0], xn = xs[xs.length - 1], xl = x1 - 52; let s = '';
+    xs.forEach((x, i) => { const f = (farben && farben[i]) || {}; s += kontakt({ x, yt, yb, closed, top: f.top || C.K, bot: f.bot || f.top || C.K }); });
+    s += antriebKippen(xl - 34, ym, xl - 8) + schaltschloss(xl, ym) + D(xl + 8, ym, xn - 4, ym) + T(xl - 48, ym + 4, bmk, 'end', 12);
+    const ry = yb + 24;
+    s += D(xl, ym + 8, xl, ry - 9) + `<ellipse cx="${(x1 + xn) / 2}" cy="${ry}" rx="${(xn - x1) / 2 + 14}" ry="9" fill="none" stroke="${C.K}" stroke-width="1.5"/>` + L((x1 + xn) / 2 - (xn - x1) / 2 - 14, ry, xl + 14, ry, C.K, 1.4) + box(xl - 14, ry - 9, 28, 18) + T(xl, ry + 4, 'I∆', 'middle', 10);
+    return s; }
+  /* Leitungsschutzschalter (TBB 32 S. 188, Fachkunde Elektro S. 324; geprüft 17.11.2026): je Pol Schließer mit steilem Messer
+     (oberer Anschluss endet vor dem Messer). An der Messerspitze links der thermische Auslöser als waagerechte Stufe (⊓),
+     direkt darunter der elektromagnetische Auslöser als kurzer gefüllter Pfeil schräg nach links unten. KEINE Wirklinie zwischen den Polen.
+     Bezug: x = Polleitung, yt = Oberkante, yb = yt + 50 (Leitungen oberhalb yt und unterhalb yb zeichnet der Aufrufer). */
+  function lsPol(x, yt, o = {}) { const yb = yt + 50, top = o.top || C.K, bot = o.bot || top, closed = !!o.closed, kt = yt + 6, k = o.k || 1;
+    const kx = y => closed ? x : x - 10 * (yb - y) / (yb - kt);
+    let s = L(x, yt, x, yt + 3, top) + L(x, yb, kx(kt), closed ? yt + 3 : kt, bot);
+    const dx = kx(kt) - x, dy = kt - yb, n = Math.hypot(dx, dy), ax = dx / n, ay = dy / n, ux = ay, uy = -ax; /* a = längs Messer nach oben, u = rechtwinklig nach links */
+    const P = (y, du, da) => { const bx = kx(y); return [bx + ux * du * k + ax * da * k, y + uy * du * k + ay * da * k]; };
+    const q = [[0, 0], [5, 0], [5, 5], [11, 5], [11, 0], [16, 0]].map(([du, da]) => P(yt + 12, du, da).map(v => v.toFixed(2)).join(','));
+    s += `<polyline points="${q.join(' ')}" fill="none" stroke="${C.K}" stroke-width="1.4"/>`;
+    const [mx, my] = P(yt + 19, 0, 0), [px, py] = P(yt + 19, 19, 0), [bx, by] = P(yt + 19, 12, 0), nx = ax * 3.2 * k, ny = ay * 3.2 * k;
+    s += L(mx, my, bx, by, C.K, 1.4) + `<polygon points="${px},${py} ${bx + nx},${by + ny} ${bx - nx},${by - ny}" fill="${C.K}"/>`;
+    return s; }
+  function ls3(o) { const { xs, yt, bmk = '-F1', closed = false } = o, top = o.top || C.K, bot = o.bot || top, yb = yt + 50; let s = '';
+    const k = xs.length > 1 ? Math.min(1, (xs[1] - xs[0]) / 30) : 1;
+    xs.forEach((x, i) => { s += lsPol(x, yt, { top, bot, closed, k }) + T(x + 4, yt - 4, NR[i][0], 'start', 9, '#333') + T(x + 4, yb + 14, NR[i][1], 'start', 9, '#333'); });
+    return s + T(xs[0] - 44, yt + 22, bmk, 'end', 12); }
+  function ls1(o) { const { x, yt, bmk = '-F1', closed = false } = o, top = o.top || C.K, bot = o.bot || top, yb = yt + 50;
+    return lsPol(x, yt, { top, bot, closed }) + T(x + 4, yt - 4, '1', 'start', 9, '#333') + T(x + 4, yb + 14, '2', 'start', 9, '#333') + T(x - 44, yt + 22, bmk, 'end', 12); }
+  /* Motorschutzrelais (Bimetallrelais, Drehstromgerät, TBB S. 88/481): ein Kasten über alle drei Pole, Bimetall-Zeichen in der Mitte */
+  function motorschutzrelais3(o) { const { xs, yt, h = 40, bmk = '-F2' } = o, x1 = xs[0], x3 = xs[xs.length - 1], xm = (x1 + x3) / 2;
+    return box(x1 - 14, yt, x3 - x1 + 28, h) + `<path d="M${xm - 5},${yt + h / 2 - 10} V${yt + h / 2 - 5} H${xm + 4} V${yt + h / 2 + 5} H${xm - 5} V${yt + h / 2 + 10}" fill="none" stroke="${C.K}" stroke-width="1.6"/>` + T(x1 - 20, yt + h / 2 + 4, bmk, 'end', 12); }
+
+
+  /* ---------- Gleichstrom-Grundstromkreise (TBB S. 86, ergänzt Okt. 2026) ---------- */
+  /* Widerstand allgemein (TBB S. 86): Rechteck, Leitung läuft von oben nach unten ein/aus. side 'l'/'r' = Seite der Beschriftung. */
+  function widerstand(o) { const { x, yt, yb, h = 34, w = 14, bmk, wert, side = 'l' } = o, top = o.top || C.K, bot = o.bot || top, ym = (yt + yb) / 2, sx = side === 'l' ? -1 : 1, an = side === 'l' ? 'end' : 'start';
+    let s = L(x, yt, x, ym - h / 2, top) + L(x, ym + h / 2, x, yb, bot) + box(x - w / 2, ym - h / 2, w, h, { sw: 1.8 });
+    if (bmk) s += T(x + sx * (w / 2 + 7), ym + (wert ? -2 : 5), bmk, an, o.fs || 14);
+    if (wert) s += T(x + sx * (w / 2 + 7), ym + 15, wert, an, (o.fs || 14) - 2, '#333');
+    return s; }
+  /* Galvanisches Element / Batterie (TBB S. 86): langer Strich = Pluspol (oben), kurzer dicker Strich = Minuspol (unten). */
+  function batterie(o) { const { x, yt, yb, bmk = '-G1', wert } = o, top = o.top || C.K, bot = o.bot || top, ym = (yt + yb) / 2;
+    let s = L(x, yt, x, ym - 6, top) + L(x, ym + 6, x, yb, bot) + L(x - 26, ym - 6, x + 26, ym - 6, C.K, 2) + L(x - 13, ym + 6, x + 13, ym + 6, C.K, 6) + T(x + 32, ym - 8, '+', 'start', 16);
+    if (bmk) s += T(x + 32, ym + 20, bmk, 'start', o.fs || 14);
+    if (wert) s += T(x + 32, ym + 42, wert, 'start', (o.fs || 14) - 1, '#333');
+    return s; }
+  /* Ideale Spannungsquelle (TBB S. 46, Ersatzspannungsquelle, G1): Kreis mit senkrechter Linie durch den Mittelpunkt.
+     Anschlüsse oben (yt) und unten (yb), Kreis mittig bei cy. fill = Füllfarbe. Ergänzt Okt. 2026, gegen TBB-Bild S. 46 geprüft. */
+  function spannungsquelle(o) { const { x, yt, yb, cy = (yt + yb) / 2, r = 22, bmk = 'G1', fill = C.FILL } = o, top = o.top || C.K, bot = o.bot || top;
+    return L(x, yt, x, cy, top) + L(x, cy, x, yb, bot) + `<circle cx="${x}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.K}" stroke-width="2"/>` + L(x, cy - r, x, cy + r, C.K, 2) + (bmk ? T(x - r - 8, cy + 5, bmk, 'end', o.fs || 14) : ''); }
+
+  /* Idealer Stromerzeuger / Konstantstromquelle (TBB 32 S. 87 b, ergänzt 03.12.2026): Kreis mit Linie QUER zur Leitung
+     (beim Spannungserzeuger liegt die Linie in Leitungsrichtung). Anschlüsse oben/unten, BMK links. */
+  function stromquelle(o) { const { x, yt, yb, cy = (yt + yb) / 2, r = 18, bmk, fill = C.FILL } = o, top = o.top || C.K, bot = o.bot || top;
+    return L(x, yt, x, cy - r, top) + L(x, cy + r, x, yb, bot) + `<circle cx="${x}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.K}" stroke-width="2"/>` + L(x - r, cy, x + r, cy, C.K, 2) + (bmk ? T(x - r - 7, cy + 5, bmk, 'end', o.fs || 13) : ''); }
+  /* Messinstrument anzeigend (TBB 32 S. 89, ergänzt 03.12.2026): Kreis mit Kennzeichen der Messgröße, z. B. 'V' Spannungsmesser,
+     'A' Strommesser. Senkrecht eingeschleift (Anschluss oben/unten) oder mit waagerecht:true links/rechts (xl, xr, y). */
+  function messgeraet(o) { const { zeichen = 'V', r = 15, bmk, fill = C.FILL } = o, top = o.top || C.K, bot = o.bot || top;
+    let s;
+    if (o.waagerecht) { const { xl, xr, y, cx = (xl + xr) / 2 } = o; s = L(xl, y, cx - r, y, top) + L(cx + r, y, xr, y, bot) + `<circle cx="${cx}" cy="${y}" r="${r}" fill="${fill}" stroke="${C.K}" stroke-width="2"/>` + T(cx, y + 5.5, zeichen, 'middle', 15); if (bmk) s += T(cx, y - r - 6, bmk, 'middle', o.fs || 13); return s; }
+    const { x, yt, yb, cy = (yt + yb) / 2 } = o;
+    s = L(x, yt, x, cy - r, top) + L(x, cy + r, x, yb, bot) + `<circle cx="${x}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.K}" stroke-width="2"/>` + T(x, cy + 5.5, zeichen, 'middle', 15);
+    if (bmk) s += T(x - r - 7, cy + 5, bmk, 'end', o.fs || 13);
+    return s; }
+  /* Temperaturabhängiger Widerstand (TBB 32 S. 87, ergänzt 03.12.2026): Widerstand mit schrägem Strich „unter Einfluss einer
+     physikalischen Größe, nicht linear“ (Fuß unten links waagerecht, darunter ϑ). kennlinie 'ptc' = zwei Pfeile gleichsinnig
+     nach oben (PTC, auch Pt100/Pt1000), 'ntc' = gegensinnig. Senkrecht eingebaut wie widerstand(); BMK und Wert links. */
+  function widerstandTemp(o) { const { x, yt, yb, h = 34, w = 14, bmk, wert, kennlinie = 'ptc' } = o, top = o.top || C.K, bot = o.bot || top, ym = (yt + yb) / 2;
+    const x0 = x - 15, y0 = ym + 15, x1 = x + 15, y1 = ym - 15;
+    let s = L(x, yt, x, ym - h / 2, top) + L(x, ym + h / 2, x, yb, bot) + box(x - w / 2, ym - h / 2, w, h, { sw: 1.8 })
+      + L(x0, y0, x1, y1, C.K, 1.4) + L(x0 - 8, y0, x0, y0, C.K, 1.4) + T(x0 - 4, y0 + 15, 'ϑ', 'middle', 13, C.K, 'normal');
+    const ar = (ax, up) => { const ya = up ? y1 - 12 : y1 + 2, yb2 = up ? y1 + 2 : y1 - 12; return L(ax, ya + (up ? 3 : -3), ax, yb2) .replace('stroke-width="2"', 'stroke-width="1.3"') + `<polygon points="${ax},${ya} ${ax - 3},${ya + (up ? 6 : -6)} ${ax + 3},${ya + (up ? 6 : -6)}" fill="${C.K}"/>`; };
+    s += ar(x1 + 4, true) + ar(x1 + 10, kennlinie === 'ptc');
+    if (bmk) s += T(x - w / 2 - 20, ym + (wert ? -6 : 0), bmk, 'end', o.fs || 13);
+    if (wert) s += T(x - w / 2 - 20, ym + 10, wert, 'end', (o.fs || 13) - 2, '#333');
+    return s; }
+
+  /* Thermoelement (ergänzt 03.12.2026, nicht im TBB 32 gefunden; Vorlage Fachkunde Elektrotechnik S. 190 Bild 3,
+     Vergleichsstelle): zwei Schenkel treffen sich unten in der Messstelle (Spitze), Minus-Schenkel dick links, Plus-Schenkel
+     dünn rechts; Anschlüsse oben bei (x−w/2, yt) und (x+w/2, yt). ϑ rechts neben der Spitze, BMK links. */
+  function thermoelement(o) { const { x, yt, h = 40, w = 30, bmk } = o, xl = x - w / 2, xr = x + w / 2, yb = yt + h;
+    let s = L(xl, yt, x, yb, C.K, 4.5).replace('stroke-linecap="square"', 'stroke-linecap="round"') + L(xr, yt, x, yb, C.K, 1.8)
+      + T(xl - 4, yt + 18, '−', 'end', 15) + T(xr + 4, yt + 18, '+', 'start', 15) + T(x + 12, yb + 4, 'ϑ', 'start', 13);
+    if (bmk) s += T(xl - 18, yt + h / 2 + 5, bmk, 'end', o.fs || 13);
+    return s; }
+
+  /* lösbarer Anschluss (Klemme, offener Kreis, TBB S. 86) */
+  function klemme(o) { const { x, y, label, dx = 12 } = o;
+    return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${C.K}" stroke-width="2"/>` + (label ? T(x + dx, y + 5, label, 'start', o.fs || 14) : ''); }
+  /* Spannungspfeil (blau) bzw. Strompfeil (rot) mit Pfeilspitze von (x0,y0) nach (x1,y1) */
+  function pfeil(x0, y0, x1, y1, c = C.BLUE, w = 2) { const a = Math.atan2(y1 - y0, x1 - x0), l = 11, b = 0.42, p = (t) => `${x1 - l * Math.cos(a + t)},${y1 - l * Math.sin(a + t)}`;
+    return L(x0, y0, x1 - 5 * Math.cos(a), y1 - 5 * Math.sin(a), c, w) + `<polygon points="${x1},${y1} ${p(b)} ${p(-b)}" fill="${c}"/>`; }
+
+  /* ---------- Planrahmen ---------- */
+  function pfadKopf(o) { const { x0 = 10, n, colW = 210, y = 6, h = 24 } = o; let s = '';
+    for (let i = 0; i < n; i++) s += box(x0 + i * colW, y, colW, h, { fill: '#f3f4f6', stroke: '#666', sw: 1 }) + T(x0 + i * colW + colW / 2, y + 18, i + 1, 'middle', 13, C.K, 'bold');
+    return s; }
+  function kontaktspiegel(o) { const { x, y, rows, titel = 'Kontaktspiegel -Q1' } = o, w = 190, rh = 20, hh = rh * (rows.length + 1);
+    let s = T(x + 2, y - 6, titel, 'start', 10, '#333', 'bold') + box(x, y, w, hh, { sw: 1 }) + L(x, y + rh, x + w, y + rh, C.K, 1) + L(x + 80, y, x + 80, y + hh, C.K, 1) + L(x + 130, y, x + 130, y + hh, C.K, 1);
+    s += T(x + 40, y + 14, 'Kontakt', 'middle', 10) + T(x + 105, y + 14, 'S/Ö', 'middle', 10) + T(x + 160, y + 14, 'Pfad', 'middle', 10);
+    rows.forEach((r, i) => { s += T(x + 40, y + 34 + rh * i, r[0], 'middle', 10) + T(x + 105, y + 34 + rh * i, r[1], 'middle', 10) + T(x + 160, y + 34 + rh * i, r[2], 'middle', 10); });
+    return s; }
+
+
+  /* ==========================================================================
+     LOGO! (Siemens Logikmodul) – Geräte-Klemmenbild und Funktionsplan (FUP)
+     Quelle: LOGO! Gerätehandbuch 06/2014 (Logosoft_8.4_Handbuch.pdf), Funktionen ab S. 115;
+     Geräte-Schemata nach Vorlagen von Daniel (24RCL, 230RC, 24RCE). Status: zu prüfen (kein TBB-Symbol).
+     ========================================================================== */
+  const LC = { BLOCK: '#fddf8d', BLOCK_S: '#5a4a1a', PAR: '#2e8b2e', RASTER: '#b8b8b8', WIRE: '#111' };
+
+  /* ---- Geräte-Klemmenbild ----
+     logoGeraet({typ:'24RCL'|'230RC'|'24RCE', x:0, y:0, qZu:[], kompakt:false})  (kompakt:true = ohne Display/Tasten, Höhe 340 statt 500, für Anschlusspläne) -> {svg, w, h, pos}
+     pos.L+, pos.M, pos.I1…In = Eingangsklemmen {x,y}; pos.Q1…Qn = {a:{x,y}, b:{x,y}} (die zwei Klemmen des potentialfreien Schließers).
+     Ausgänge werden IMMER als einzelne potentialfreie Schließer gezeichnet (unbetätigt = offen); qZu:[1,3] zeichnet Q1, Q3 geschlossen. */
+  const LOGO_TYPEN = {
+    '24RCL': { w: 840, nI: 12, nQ: 8, versorgung: 'DC 24 V', eingang: 'INPUT 12 x DC', ausgang: 'OUTPUT 8 x RELAY /10A', artikel: '6ED1 053-1HB00-0BA2', gruppen: [[0, 1], [2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13]] },
+    '230RC': { w: 700, nI: 8, nQ: 4, versorgung: 'AC/DC 115...240V', eingang: 'INPUT 8 x AC/DC', ausgang: 'OUTPUT 4 x RELAY /10A' },
+    '24RCE': { w: 700, nI: 8, nQ: 4, versorgung: 'AC/DC 24V', eingang: 'INPUT 8 x AC/DC', ausgang: 'OUTPUT 4 x RELAY /10A' }
+  };
+  function logoGeraet(o) {
+    const t = LOGO_TYPEN[o.typ]; if (!t) throw new Error('LOGO-Typ unbekannt: ' + o.typ);
+    const x0 = o.x || 0, y0 = o.y || 0, W = t.w, dy = o.kompakt ? -160 : 0, H = 500 + dy, qZu = o.qZu || [], pos = {}; let s = '';
+    const X = v => x0 + v, Y = v => y0 + v;
+    s += box(X(0), Y(0), W, H, { fill: '#fff', sw: 1.6 });
+    [70, 112, 372 + dy, 420 + dy].forEach(yy => { s += L(X(0), Y(yy), X(W), Y(yy), C.K, 1.4); });
+    /* Eingangsklemmen */
+    const namen = ['L+', 'M']; for (let i = 1; i <= t.nI; i++) namen.push('I' + i);
+    let xs;
+    if (t.gruppen) { const sp = 52, gap = 40; xs = []; let cx = 60; t.gruppen.forEach(g => { g.forEach(k => { xs[k] = cx; cx += sp; }); cx += gap - sp + sp * 0; }); }
+    else { const n = namen.length, a = 50, b = W - 60; xs = namen.map((_, i) => a + i * (b - a) / (n - 1)); }
+    namen.forEach((n, i) => { const x = X(xs[i]); s += dot(x, Y(28)) + T(x, Y(52), n, 'middle', 15); pos[n] = { x, y: Y(28) }; });
+    s += T(X(20), Y(96), t.versorgung, 'start', 14) + T(X(W * 0.45), Y(96), t.eingang, 'start', 14);
+    /* Mittelteil: SIEMENS, Typ; ohne kompakt auch Display und Tasten */
+    s += T(X(20), Y(148), 'SIEMENS', 'start', 22) + T(X(20), Y(362 + dy), 'LOGO! ' + o.typ, 'start', 22);
+    if (t.artikel) s += T(X(W - 20), Y(362 + dy), t.artikel, 'end', 12);
+    if (!o.kompakt) {
+      s += box(X(20), Y(170), 250, 170, { fill: '#fff', sw: 1.4 });
+      const kx = W - 330, pf = (a, b, c, d, e, f) => `<polygon points="${X(a)},${Y(b)} ${X(c)},${Y(d)} ${X(e)},${Y(f)}" fill="#fff" stroke="${C.K}" stroke-width="1.4"/>`;
+      s += box(X(kx + 20), Y(130), 130, 38, { fill: '#fff', sw: 1.4 });                       /* Anzeigefeld */
+      s += pf(kx + 70, 178, kx + 105, 222, kx + 35, 222) + pf(kx + 20, 250, kx + 58, 228, kx + 58, 272) + pf(kx + 168, 250, kx + 130, 228, kx + 130, 272);
+      s += pf(kx + 70, 335, kx + 35, 292, kx + 105, 292);
+      s += box(X(kx - 30), Y(310), 50, 36, { sw: 1.4 }) + T(X(kx - 5), Y(333), 'ESC', 'middle', 14);
+      s += box(X(kx + 130), Y(310), 50, 36, { sw: 1.4 }) + T(X(kx + 155), Y(333), 'OK', 'middle', 14);
+    }
+    s += T(X(20), Y(401 + dy), t.ausgang, 'start', 14);
+    /* Ausgänge: je ein Schließer, Klemmen a (links) und b (rechts) */
+    const n = t.nQ, cw = (W - 40) / n;
+    for (let i = 1; i <= n; i++) {
+      const cx = 20 + (i - 0.5) * cw, xa = cx - 38, xb = cx + 38, ya = 442 + dy, zu = qZu.indexOf(i) >= 0;
+      s += dot(X(xa), Y(ya)) + dot(X(xb), Y(ya)) + L(X(xa), Y(ya), X(xa), Y(ya + 16), C.K, 1.6) + L(X(xb), Y(ya), X(xb), Y(ya + 16), C.K, 1.6) + L(X(xb), Y(ya + 16), X(xb - 14), Y(ya + 16), C.K, 1.6);
+      s += zu ? L(X(xa), Y(ya + 16), X(xb), Y(ya + 16), C.K, 1.6) : L(X(xa), Y(ya + 16), X(xa + 44), Y(ya + 30), C.K, 1.6);
+      s += T(X(cx), Y(ya + 12), 'Q' + i, 'middle', 15);
+      pos['Q' + i] = { a: { x: X(xa), y: Y(ya) }, b: { x: X(xb), y: Y(ya) } };
+    }
+    return { svg: s, w: W, h: H, pos };
+  }
+
+  /* ---- FUP (Funktionsplan) im Look von LOGO!Soft Comfort ---- */
+  /* Raster: gepunktetes Gitter als Hintergrund (Abstand 16) */
+  const fupRaster = (w, h, st = 16) => { let s = ''; for (let x = st; x < w; x += st) for (let y = st; y < h; y += st) s += `<circle cx="${x}" cy="${y}" r="0.9" fill="${LC.RASTER}"/>`; return s; };
+  /* Verbindungslinie von a={x,y} nach b={x,y}: waagerecht – senkrecht (bei xm) – waagerecht. Rückwärts (b links von a) über Umweg mit yu. */
+  function fupLinie(a, b, o = {}) {
+    const xm = o.xm !== undefined ? o.xm : (a.x + b.x) / 2; let p;
+    if (o.yu !== undefined) p = `M${a.x},${a.y} H${xm} V${o.yu} H${o.xm2 !== undefined ? o.xm2 : b.x - 12} V${b.y} H${b.x}`;
+    else p = `M${a.x},${a.y} H${xm} V${b.y} H${b.x}`;
+    return `<path d="${p}" fill="none" stroke="${o.c || LC.WIRE}" stroke-width="1.4"/>`;
+  }
+  const fupKnoten = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${LC.WIRE}"/>`;
+  const fupFeld = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${LC.BLOCK}" stroke="${LC.BLOCK_S}" stroke-width="1.2"/>`;
+  const fupZeitIcon = (x, y, pts, sw = 1.3) => `<polyline points="${pts.map(p => (x + p[0]) + ',' + (y + p[1])).join(' ')}" fill="none" stroke="${C.K}" stroke-width="${sw}"/>`;
+  const WAVE = {
+    ein: [[0, 9], [6, 9], [6, 2], [20, 2], [20, 9], [28, 9]],
+    ein_ton: [[0, 20], [12, 20], [12, 13], [20, 13], [20, 20], [28, 20]],
+    aus_toff: [[0, 20], [6, 20], [6, 13], [26, 13], [26, 20], [28, 20]],
+    aus_tonoff: [[0, 20], [10, 20], [10, 13], [24, 13], [24, 20], [28, 20]],
+    aus_wisch: [[0, 20], [6, 20], [6, 13], [14, 13], [14, 20], [28, 20]],
+    takt: [[0, 18], [3, 18], [3, 6], [9, 6], [9, 18], [15, 18], [15, 6], [21, 6], [21, 18], [27, 18], [27, 6], [28, 6]]
+  };
+  /* Zeitdiagramm-Icon aus Eingangs-/Ausgangsverlauf, bzw. Text */
+  function fupIcon(ic, cx, cy) {
+    const x = cx - 14, y = cy - 11, t2 = (t, sz = 15) => T(cx, cy + 5, t, 'middle', sz, C.K, 'bold');
+    switch (ic) {
+      case 'ton': return fupZeitIcon(x, y, WAVE.ein) + fupZeitIcon(x, y, WAVE.ein_ton);
+      case 'toff': return fupZeitIcon(x, y, WAVE.ein) + fupZeitIcon(x, y, WAVE.aus_toff);
+      case 'tonoff': return fupZeitIcon(x, y, WAVE.ein) + fupZeitIcon(x, y, WAVE.aus_tonoff);
+      case 'wisch': return fupZeitIcon(x, y, WAVE.ein) + fupZeitIcon(x, y, WAVE.aus_wisch);
+      case 'takt': return fupZeitIcon(x, y + 2, WAVE.takt, 1.6);
+      case 'uhr': return `<circle cx="${cx}" cy="${cy}" r="11" fill="#fff" stroke="${C.K}" stroke-width="1.3"/>` + L(cx, cy, cx, cy - 8, C.K, 1.3) + L(cx, cy, cx + 6, cy, C.K, 1.3);
+      case 'rs': return t2('RS');
+      case 'zaehler': return t2('+/−', 13);
+      case 'stunden': return t2('h', 15);
+      case 'treppe': return t2('TL', 12);
+      case 'komfort': return t2('MF', 12);
+      case 'schwell': return t2('f', 15);
+      default: return '';
+    }
+  }
+  /* Funktionsblöcke: typ -> { pins (Eingangsnamen von oben nach unten, '' = unbeschriftet), icon, text, ausNeg, titel, seite, beschr }.
+     Anzeigeform nach Handbuch S. 120-136; Beschreibung = Kurzbeschreibung Handbuch zu jeder Funktion. */
+  const FUP_TYPEN = {
+    UND:   { gf: true, txt: '&',   titel: 'AND (UND)', seite: 121, beschr: 'Q = 1 nur, wenn alle Eingänge 1 sind (Reihenschaltung von Schließern). Nicht benutzter Eingang = 1.' },
+    UNDF:  { gf: true, txt: '&↑',  titel: 'AND mit Flankenauswertung', seite: 122, beschr: 'Q = 1 nur für einen Zyklus, wenn alle Eingänge 1 sind und im Zyklus davor mindestens einer 0 war.' },
+    NAND:  { gf: true, txt: '&',   neg: true, titel: 'NAND (UND nicht)', seite: 123, beschr: 'Q = 0 nur, wenn alle Eingänge 1 sind (Parallelschaltung von Öffnern). Nicht benutzter Eingang = 1.' },
+    NANDF: { gf: true, txt: '&↓',  neg: true, titel: 'NAND mit Flankenauswertung', seite: 124, beschr: 'Q = 1 für einen Zyklus, wenn mindestens ein Eingang 0 ist und im Zyklus davor alle 1 waren.' },
+    ODER:  { gf: true, txt: '≥1',  titel: 'OR (ODER)', seite: 124, beschr: 'Q = 1, wenn mindestens ein Eingang 1 ist (Parallelschaltung von Schließern). Nicht benutzter Eingang = 0.' },
+    NOR:   { gf: true, txt: '≥1',  neg: true, titel: 'NOR (ODER nicht)', seite: 125, beschr: 'Q = 1 nur, wenn alle Eingänge 0 sind (Reihenschaltung von Öffnern). Nicht benutzter Eingang = 0.' },
+    XOR:   { gf: true, txt: '=1',  titel: 'XOR (exklusiv ODER)', seite: 126, beschr: 'Q = 1, wenn die beiden Eingänge unterschiedliche Zustände haben (Wechselschaltung).' },
+    NICHT: { gf: true, txt: '1',   neg: true, n: 1, titel: 'NOT (Negation, Inverter)', seite: 126, beschr: 'Q = 1, wenn der Eingang 0 ist. Wandelt einen Schließer in einen Öffner um.' },
+    TON:   { pins: ['Trg', 'Par'], icon: 'ton', titel: 'Einschaltverzögerung', seite: 137, beschr: 'Q wird erst nach der Zeit T eingeschaltet, nachdem Trg auf 1 gegangen ist. Fällt Trg vor Ablauf der Zeit auf 0, wird die Zeit zurückgesetzt. Q = 0, sobald Trg = 0.' },
+    TOF:   { pins: ['Trg', 'R', 'Par'], icon: 'toff', titel: 'Ausschaltverzögerung', seite: 140, beschr: 'Q schaltet sofort ein, wenn Trg auf 1 geht. Die Zeit T startet bei fallender Flanke von Trg; nach Ablauf wird Q ausgeschaltet. R setzt Q und die Zeit sofort zurück.' },
+    TONOF: { pins: ['Trg', 'Par'], icon: 'tonoff', titel: 'Ein-/Ausschaltverzögerung', seite: 142, beschr: 'Q wird nach der Einschaltzeit (steigende Flanke Trg) eingeschaltet und nach der Ausschaltzeit (fallende Flanke Trg) ausgeschaltet.' },
+    TONR:  { pins: ['Trg', 'R', 'Par'], icon: 'ton', titel: 'Speichernde Einschaltverzögerung', seite: 144, beschr: 'Wie Einschaltverzögerung, aber die bereits abgelaufene Zeit bleibt bei Trg = 0 erhalten und läuft weiter. Nur R setzt Zeit und Q zurück.' },
+    WISCH: { pins: ['Trg', 'Par'], icon: 'wisch', titel: 'Wischrelais (Impulsausgabe)', seite: 146, beschr: 'Eine steigende Flanke an Trg erzeugt am Ausgang Q ein Signal mit der parametrierten Dauer T.' },
+    WISCHF:{ pins: ['Trg', 'R', 'Par'], icon: 'wisch', titel: 'Flankengetriggertes Wischrelais', seite: 148, beschr: 'Ein Impuls an Trg erzeugt nach einer parametrierbaren Zeit am Ausgang eine parametrierbare Anzahl Signale von parametrierbarer Ein-/Aus-Dauer (retriggerbar). R setzt zurück.' },
+    TAKT:  { pins: ['En', 'Inv', 'Par'], icon: 'takt', titel: 'Asynchroner Impulsgeber (Taktgeber)', seite: 150, beschr: 'Gibt bei En = 1 Impulse aus: Impulsdauer (Ein) und Pausendauer (Aus) sind einstellbar. Inv = 1 invertiert den Ausgang. En = 0: Q = 0.' },
+    TREPPE:{ pins: ['Trg', 'Par'], icon: 'treppe', titel: 'Treppenlichtschalter', seite: 154, beschr: 'Nach einem Impuls an Trg läuft die Zeit T ab (retriggerbar); danach wird Q zurückgesetzt. Optional Vorwarnung vor Ablauf.' },
+    KOMFORT:{ pins: ['Trg', 'R', 'Par'], icon: 'komfort', titel: 'Komfortschalter', seite: 156, beschr: 'Stromstoßschalter mit Ausschaltverzögerung; bei langem Druck auf Trg Dauerlicht. R schaltet aus.' },
+    UHR:   { pins: ['Par'], icon: 'uhr', titel: 'Wochenschaltuhr', seite: 159, beschr: 'Schaltet Q über parametrierte Ein- und Ausschaltzeiten und Wochentage (bis zu 3 Nocken). Kein Eingang außer Par.' },
+    ZAEHLER:{ pins: ['R', 'Cnt', 'Dir', 'Par'], icon: 'zaehler', titel: 'Vor-/Rückwärtszähler', seite: 172, beschr: 'Zählt bei jeder steigenden Flanke an Cnt hoch oder runter (Dir = 0: hoch, Dir = 1: runter). Q = 1 beim Erreichen des Einschaltwerts, Q = 0 beim Ausschaltwert. R setzt auf 0.' },
+    STUNDEN:{ pins: ['R', 'En', 'Ral', 'Par'], icon: 'stunden', titel: 'Betriebsstundenzähler', seite: 175, beschr: 'Läuft, solange En = 1 ist. Q = 1, wenn die parametrierte Zeit abgelaufen ist. R setzt die Restzeit zurück.' },
+    SCHWELL:{ pins: ['Fre', 'Par'], icon: 'schwell', titel: 'Schwellwertschalter', seite: 179, beschr: 'Zählt die Impulse an Fre je Messintervall. Q = 1 ab der Einschaltschwelle, Q = 0 unterhalb der Ausschaltschwelle.' },
+    RS:    { pins: ['S', 'R', 'Par'], icon: 'rs', titel: 'Selbsthalterelais (RS)', seite: 196, beschr: 'S setzt Q auf 1, R setzt Q auf 0. Sind S und R gleichzeitig 1, wird zurückgesetzt (Rücksetzen vor Setzen). Q bleibt ohne Ereignis erhalten (Speicher).' },
+    STROM: { pins: ['Trg', 'S', 'R', 'Par'], icon: 'rs', titel: 'Stromstoßrelais', seite: 197, beschr: 'Jede steigende Flanke an Trg schaltet Q um (ein/aus). S setzt Q auf 1, R setzt Q auf 0.' }
+  };
+  /* fupBlock({x,y,typ,nr,par:[...grüne Zeilen],pins:[...optional Nummerierung]}) -> {svg, w, h, ein:[{x,y}], aus:{x,y}}
+     x,y = obere linke Ecke des Blockkörpers (Breite 48). Eingangs-Anschlüsse liegen 8 px links vom Körper, der Ausgang 8 px rechts. */
+  function fupBlock(o) {
+    const d = FUP_TYPEN[o.typ]; if (!d) throw new Error('FUP-Typ unbekannt: ' + o.typ);
+    const x = o.x, y = o.y; let s, ein = [], h, ay, w;
+    if (d.gf) {
+      w = 48; const n = o.n || d.n || 2; h = Math.max(n === 1 ? 32 : 48, 16 * n); const off = (h - 16 * n) / 2 + 8; ay = y + h / 2;
+      s = fupFeld(x, y, w, h);
+      for (let i = 0; i < n; i++) { const py = y + off + 16 * i; ein.push({ x: x - 8, y: py }); s += L(x - 8, py, x, py, C.K, 1.2); }
+      s += `<text x="${x + w / 2 + 2}" y="${ay + 7}" text-anchor="middle" font-size="20" fill="${C.K}" font-family="${FONT}">${d.txt}</text>`;
+      if (d.txt === '≥1') s += L(x + 12, ay + 10, x + 24, ay + 10, C.K, 1.3);
+    } else {
+      w = 56; const hasPar = d.pins.indexOf('Par') >= 0, m = d.pins.length - (hasPar ? 1 : 0);
+      h = Math.max(48, 16 * m + 10 + (hasPar ? 22 : 6)); s = fupFeld(x, y, w, h);
+      for (let i = 0; i < m; i++) { const py = y + 12 + 16 * i; ein.push({ x: x - 8, y: py }); s += L(x - 8, py, x, py, C.K, 1.2) + T(x + 3, py + 3, d.pins[i], 'start', 7.5); }
+      const hb = hasPar ? 18 : 0; ay = y + (h - hb) / 2;
+      if (hasPar) { const py = y + h - 11; ein.push({ x: x - 8, y: py }); s += L(x - 8, py, x, py, C.K, 1.2) + box(x + w / 2 - 13, py - 6, 26, 12, { fill: '#fff', stroke: C.K, sw: 1 }) + T(x + w / 2, py + 3, 'Par', 'middle', 8); }
+      s += fupIcon(d.icon, x + w / 2 + 8, ay);
+    }
+    s += L(x + w, ay, x + w + 8, ay, C.K, 1.2);
+    if (d.neg) s += `<polygon points="${x + w - 1},${ay - 4} ${x + w - 1},${ay + 4} ${x + w + 6},${ay}" fill="${C.K}"/>`;
+    if (o.nr) s += T(x + 2, y - 5, o.nr, 'start', 11) + (o.name ? T(x + 40, y - 5, o.name, 'start', 11, C.K, 'bold') : '');
+    let ty = y + h + 12;
+    if (!d.gf) { s += box(x + w / 2 - 5, y + h + 3, 10, 10, { fill: '#fff', stroke: '#555', sw: 1 }) + L(x + w / 2 - 3, y + h + 8, x + w / 2 + 3, y + h + 8, '#555', 1) + L(x + w / 2, y + h + 5, x + w / 2, y + h + 11, '#555', 1); ty = y + h + 28; }
+    (o.par || []).forEach((p, i) => { s += T(x + 2, ty + 13 * i, p, 'start', 11, LC.PAR); });
+    return { svg: s, w, h, ein, aus: { x: x + w + 8, y: ay } };
+  }
+  /* Eingangs-/Ausgangs-/Merkerblock: fupIn({x,y,nr:'I1',name:'Taster_AUS'}), fupOut (nr 'Q1'), fupMerker (nr 'M1'). Maße 48 × 48, Anschluss 8 px seitlich. */
+  function fupIn(o) { const x = o.x, y = o.y, cy = y + 24;
+    let s = fupFeld(x, y, 48, 48) + `<circle cx="${x + 24}" cy="${y + 11}" r="2.3" fill="${C.K}"/>` + L(x + 24, y + 13, x + 24, y + 19, C.K, 1.3) + L(x + 14, y + 19, x + 34, y + 19, C.K, 1.3) + T(x + 24, y + 42, 'I', 'middle', 22, C.K, 'bold') + L(x + 48, cy, x + 56, cy, C.K, 1.2);
+    if (o.nr) s += T(x, y - 5, o.nr + (o.name ? ' (' + o.name + ')' : ''), 'start', 11);
+    return { svg: s, w: 48, h: 48, aus: { x: x + 56, y: cy } }; }
+  function fupOut(o) { const x = o.x, y = o.y, cy = y + 24;
+    let s = fupFeld(x, y, 48, 48) + `<rect x="${x + 10}" y="${y + 10}" width="28" height="28" rx="4" fill="#fff3c4" stroke="${LC.BLOCK_S}" stroke-width="1"/>` + T(x + 24, y + 32, 'Q', 'middle', 20, C.K, 'bold') + L(x - 8, cy, x, cy, C.K, 1.2);
+    if (o.nr) s += T(x, y - 5, o.nr + (o.name ? ' (' + o.name + ')' : ''), 'start', 11);
+    return { svg: s, w: 48, h: 48, ein: { x: x - 8, y: cy }, aus: { x: x + 48, y: cy } }; }
+  function fupMerker(o) { const x = o.x, y = o.y, cy = y + 24;
+    let s = fupFeld(x, y, 48, 48) + T(x + 24, y + 32, 'M', 'middle', 22, C.K, 'bold') + L(x + 48, cy, x + 56, cy, C.K, 1.2);
+    if (o.nr) s += T(x, y - 5, o.nr, 'start', 11);
+    return { svg: s, w: 48, h: 48, aus: { x: x + 56, y: cy } }; }
+
+
+  /* ---------- Zeitrelais (TBB S. 87/88, 31. Aufl.; Beispiel Stern-Dreieck S. 84; Ergänzt 13.10.2026) ---------- */
+  /* Zeitrelais-Spule: Rechteck wie Schützspule (52 × 24), links ein Feld (13 px breit): X = Anzugsverzögerung, schwarz gefüllt = Abfallverzögerung (TBB S. 88).
+     verz: 'anzug' | 'abfall'. A1/A2 wie bei spule(). Anschlussleitungen zeichnet der Aufrufer (x = Mitte). */
+  function spuleZeit(o) { const { x, yt, w = 52, h = 24, verz = 'anzug', on = false, bmk = '-K1' } = o, x0 = x - w / 2;
+    let s = box(x0, yt, w, h, { fill: on ? C.LIVE : C.FILL, sw: 1.6 });
+    if (verz === 'abfall') s += `<rect x="${x0}" y="${yt}" width="13" height="${h}" fill="${C.K}" stroke="${C.K}" stroke-width="1.6"/>`;
+    else s += box(x0, yt, 13, h, { fill: on ? C.LIVE : C.FILL, sw: 1.6 }) + L(x0, yt, x0 + 13, yt + h, C.K, 1.1) + L(x0 + 13, yt, x0, yt + h, C.K, 1.1);
+    return s + T(x + 5, yt - 4, o.a1 || 'A1', 'start', 9, '#333') + T(x + 5, yt + h + 11, o.a2 || 'A2', 'start', 9, '#333') + (bmk ? T(x0 - 7, yt + h / 2 + 4, bmk, 'end', 12) : ''); }
+  /* Zeitkontakt (Schließer/Öffner) mit Verzögerungszeichen links am Schaltmesser (TBB S. 87 „Schließer, schließt/öffnet verzögert“).
+     verz 'anzug' = Bogen „(“ (Verzögerung der Bewegung nach rechts: Schließer schließt verzögert, Öffner öffnet verzögert),
+     verz 'abfall' = Bogen „)“ (Verzögerung nach links: Schließer öffnet verzögert, Öffner schließt verzögert).
+     Doppelstrich vom Bogen zum Messer; BMK links daneben, keine gestrichelte Wirklinie (nur BMK, wie bei Hilfskontakten). n1/n2 wie bei schaltglied().
+     STATUS: Schließer-Symbole gegen TBB S. 87 geprüft; Öffner-Varianten abgeleitet (TBB S. 84 zeigt Öffner mit Bogen „(“ bei Anzugsverzögerung). */
+  function kontaktZeit(o) { const { x, yt, yb, typ = 'NO', verz = 'anzug', bmk, n1, n2 } = o, closed = o.closed !== undefined ? o.closed : (typ === 'NC'), top = o.top || C.K, bot = o.bot || top, ym = (yt + yb) / 2;
+    let s = kontakt({ x, yt, yb, typ, closed, top, bot });
+    /* x-Lage des Messers in Höhe y (Linien enden genau am Messer, nicht darüber hinaus) */
+    const NCg = typ === 'NC' ? NCG(yt, yb) : null, dn = 0.42 * (yb - (yt + 6));
+    const bladeX = (y) => typ === 'NC' ? (closed ? x + NCg.d * (yb - y) / (yb - NCg.bt) : x + (yb - y)) : x - dn * (yb - y) / (yb - (yt + 6));
+    const bxu = bladeX(ym - 3), bxl = bladeX(ym + 3), bx = (bxu + bxl) / 2;
+    let xl;
+    if (verz === 'anzug') { const ax = bx - 22; s += L(ax + 1.56, ym - 3, bxu, ym - 3, C.K, 1.4) + L(ax + 1.56, ym + 3, bxl, ym + 3, C.K, 1.4) + `<path d="M${ax + 6},${ym - 9} Q${ax - 4},${ym} ${ax + 6},${ym + 9}" fill="none" stroke="${C.K}" stroke-width="1.5"/>`; xl = ax - 6; }
+    else { const ax = bx - 14; s += L(ax - 1.56, ym - 3, bxu, ym - 3, C.K, 1.4) + L(ax - 1.56, ym + 3, bxl, ym + 3, C.K, 1.4) + `<path d="M${ax - 6},${ym - 9} Q${ax + 4},${ym} ${ax - 6},${ym + 9}" fill="none" stroke="${C.K}" stroke-width="1.5"/>`; xl = ax - 10; }
+    if (bmk) s += T(xl, ym + 4, bmk, 'end', 12);
+    if (n1) { const g = NCG(yt, yb), o1 = typ === 'NC' ? g.bw + 5 : 8, y1 = typ === 'NC' ? g.yc - 3 : yt + 9, y2 = typ === 'NC' ? yb + 9 : yb - 2; s += T(x + o1, y1, n1, 'start', 9, '#333') + T(x + 8, y2, n2, 'start', 9, '#333'); }
+    return s; }
+
+  const SZ = { C, L, D, T, dot, box, PE, svg, antriebHand, antriebDruecken, antriebZiehen, antriebDrehen, antriebKippen, antriebThermisch, schaltschloss,
+    kontakt, schaltglied, endschalter, naeherung, nahSign, schluesselschalter, sicherung, spule, spuleZeit, kontaktZeit, meldeleuchte, steckdose, widerstand, batterie, spannungsquelle, stromquelle, messgeraet, widerstandTemp, thermoelement, klemme, pfeil, motor3, hauptkontakte3, ausloeserKasten, mss3, fi4, ls3, motorschutzrelais3, ls1, lsPol, pfadKopf, kontaktspiegel,
+    LC, LOGO_TYPEN, logoGeraet, fupRaster, fupLinie, fupKnoten, FUP_TYPEN, fupBlock, fupIn, fupOut, fupMerker };
+  if (typeof module !== 'undefined' && module.exports) module.exports = SZ; else root.SZ = SZ;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* Gemeinsame Hilfsfunktionen der Spiele (Zufall, Zahlenformat, Schaltbilder) */
+(function (root) {
+  const SZ = root.SZ || (typeof require !== 'undefined' ? require('./schaltzeichen.js') : null);
+  const H = {};
+  H.pick = (a) => a[Math.floor(Math.random() * a.length)];
+  H.shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  H.par = (a, b) => a * b / (a + b);
+  /* Ergebnis mit höchstens einer Nachkommastelle? */
+  H.nice = (...xs) => xs.every((x) => isFinite(x) && Math.abs(x * 10 - Math.round(x * 10)) < 1e-6);
+  /* Zufallswerte suchen, bis die Bedingung erfüllt ist */
+  H.find = (gen, ok) => { for (let n = 0; n < 50000; n++) { const c = gen(); if (ok(c)) return c; } throw new Error('Keine passenden Werte gefunden'); };
+  /* deutsche Zahl, höchstens d Nachkommastellen, ohne Nullen am Ende */
+  H.z = (x, d = 3) => { let s = (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); if (s.indexOf('.') >= 0) s = s.replace(/\.?0+$/, ''); return s.replace('.', ','); };
+  H.R = (x) => (x >= 1000 && Math.abs(x / 100 - Math.round(x / 100)) < 1e-9 ? H.z(x / 1000, 1) + '\u00a0kΩ' : H.z(x, 3) + '\u00a0Ω');
+  H.sub = (t) => '<sub>' + t + '</sub>';
+  /* Auswahlfrage: richtige und falsche Antworten mischen */
+  H.opts = (richtig, falsch) => { const all = H.shuffle([{ t: richtig, r: true }].concat(falsch.map((t) => ({ t, r: false })))); return { optionen: all.map((o) => o.t), richtig: all.findIndex((o) => o.r) }; };
+  /* Zahl aus Eingabe lesen (Komma oder Punkt) */
+  H.parse = (s) => { s = String(s).trim().replace(/\s+/g, '').replace(',', '.'); if (!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return NaN; return parseFloat(s); };
+
+  /* ---------- Schaltbilder mit Bauteilbibliothek (nur Bibliothekssymbole) ---------- */
+  const S = SZ, C = SZ.C;
+  /* Text mit Index im SVG: tx('R', '1') */
+  const tx = (a, b) => a + (b ? '<tspan dy="3" font-size="10">' + b + '</tspan>' : '');
+  H.tx = tx;
+  const res = (x, yt, yb, bmk, wert, side) => S.widerstand({ x, yt, yb, bmk, wert, side: side || 'l', fs: 14 });
+  const uPfeil = (x, y0, y1, label, ctr) => S.pfeil(x, y0, x, y1, C.BLUE, 2) + (ctr ? S.T(x + 8, (y0 + y1) / 2 + 5, label, 'start', 14, C.BLUE) : S.T(6, 17, label, 'start', 14, C.BLUE));
+  const frame = (w, h, inhalt) => S.svg(w, h, inhalt, { bg: '#fff' });
+
+  /* Spannungsteiler. o: {u0, r1, r2, rl (optional), r2q (R2 als Fragezeichen), u1pf} */
+  H.svgTeiler = (o) => {
+    const x0 = 80, xc = 240, xt = 350, yt = 30, ym = 120, yb = 230;
+    let s = S.spannungsquelle({ x: x0, yt, yb, bmk: '' }) + S.L(x0, yt, xc, yt) + S.L(x0, yb, xc, yb);
+    s += res(xc, yt, ym, tx('R', '1'), H.R(o.r1)) + res(xc, ym, yb, tx('R', '2'), o.r2q ? '?' : H.R(o.r2));
+    s += S.dot(xc, ym) + S.dot(xc, yb) + S.L(xc, ym, xt, ym) + S.L(xc, yb, xt, yb);
+    s += uPfeil(24, yt + 20, yb - 20, tx('U', '0') + ' = ' + H.z(o.u0) + ' V', false);
+    if (o.rl) {
+      s += res(xt, ym, yb, tx('R', 'L'), H.R(o.rl), 'r') + uPfeil(xt + 70, ym, yb, tx('U', '2L'), true);
+    } else {
+      s += S.klemme({ x: xt, y: ym, label: 'A' }) + S.klemme({ x: xt, y: yb, label: 'B' }) + uPfeil(xt + 50, ym + 6, yb - 6, tx('U', '2'), true);
+    }
+    return frame(o.rl ? 520 : 460, 270, s);
+  };
+
+  /* gemischte Schaltungen T1..T4 (Quelle links, alle Widerstände senkrecht). o: {typ, u, r:[...]} */
+  H.svgGemischt = (o) => {
+    const { typ, u } = o, r = o.r, x0 = 70, yt = 30, yb = 230;
+    const lab = (i) => [tx('R', String(i + 1)), H.R(r[i])];
+    let s = S.spannungsquelle({ x: x0, yt, yb, bmk: '' });
+    s += uPfeil(24, yt + 20, yb - 20, tx('U', 'G') + ' = ' + H.z(u) + ' V', false);
+    let w = 420;
+    if (typ === 'T1') { /* R1 + (R2 || R3) */
+      s += S.L(x0, yt, 170, yt) + res(170, yt, 110, ...lab(0)) + S.L(170, 110, 350, 110) + S.dot(270, 110)
+        + res(270, 110, yb, ...lab(1)) + res(350, 110, yb, ...lab(2), 'r') + S.L(x0, yb, 350, yb) + S.dot(270, yb); w = 450;
+    } else if (typ === 'T2') { /* (R1 + R2) || R3 */
+      s += S.L(x0, yt, 300, yt) + res(180, yt, 130, ...lab(0)) + res(180, 130, yb, ...lab(1)) + res(300, yt, yb, ...lab(2), 'r')
+        + S.L(x0, yb, 300, yb) + S.dot(180, yt) + S.dot(180, yb); w = 420;
+    } else if (typ === 'T3') { /* R1 || (R2 + R3) || R4 */
+      s += S.L(x0, yt, 340, yt) + res(150, yt, yb, ...lab(0)) + res(260, yt, 130, ...lab(1)) + res(260, 130, yb, ...lab(2)) + res(340, yt, yb, ...lab(3), 'r')
+        + S.L(x0, yb, 340, yb) + S.dot(150, yt) + S.dot(260, yt) + S.dot(150, yb) + S.dot(260, yb); w = 440;
+    } else if (typ === 'T4') { /* (R1 || R2) + (R3 || R4) */
+      s += S.L(x0, yt, 250, yt) + res(150, yt, 120, ...lab(0)) + res(250, yt, 120, ...lab(1), 'r') + S.L(150, 120, 250, 120)
+        + res(150, 120, yb, ...lab(2)) + res(250, 120, yb, ...lab(3), 'r') + S.L(x0, yb, 250, yb)
+        + S.dot(150, yt) + S.dot(150, 120) + S.dot(250, 120) + S.dot(150, yb); w = 360;
+    }
+    return frame(w, 270, s);
+  };
+
+  /* Reihenkette mit Parallelgruppen (Körpermodell, Fehlerstromkreis).
+     elems: [{n, lab, r}] einzeln  oder  {par:[{n,lab,r},{n,lab,r}]};  o: {u, ub: Index des Elements für U_B-Pfeil, i: true} */
+  H.svgKette = (elems, o) => {
+    const x0 = 80, cx = 250, dx = 62;
+    let y = 30, s = '';
+    const pos = [];
+    elems.forEach((e) => {
+      if (e.par) {
+        const br = e.par.map((b) => (Array.isArray(b) ? b : [b])), k = Math.max(br[0].length, br[1].length);
+        const yT = y + 12, yB = yT + 72 * k;
+        s += S.L(cx, y, cx, yT) + S.L(cx - dx, yT, cx + dx, yT) + S.dot(cx, yT) + S.L(cx, yB, cx, yB + 12) + S.L(cx - dx, yB, cx + dx, yB) + S.dot(cx, yB);
+        br.forEach((b, j) => { const x = j === 0 ? cx - dx : cx + dx, hh = 72 * k / b.length;
+          b.forEach((el, m) => { s += res(x, yT + m * hh, yT + (m + 1) * hh, el.lab || '', H.R(el.r), j === 0 ? 'l' : 'r'); }); });
+        pos.push([y, yB + 12]); y = yB + 12;
+      } else {
+        s += res(cx, y, y + 72, e.lab || '', H.R(e.r), 'l'); pos.push([y, y + 72]); y += 72;
+      }
+    });
+    const yE = y;
+    s = S.spannungsquelle({ x: x0, yt: 30, yb: yE, bmk: '' }) + S.L(x0, 30, cx, 30) + S.L(x0, yE, cx, yE) + s;
+    s += uPfeil(24, 50, yE - 20, tx('U', '') + ' = ' + H.z(o.u) + ' V', false);
+    if (o.i) s += S.pfeil(130, 18, 175, 18, C.RED, 2) + S.T(188, 23, tx('I', o.iName || ''), 'start', 14, C.RED);
+    if (o.ub !== undefined) { const p = pos[o.ub]; s += uPfeil(cx + (elems[o.ub].par ? dx + 70 : 50), p[0] + 6, p[1] - 6, tx('U', 'B'), true); }
+    return frame(480, yE + 30, s);
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = H; else root.H = H;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Spiel 1: Spannungsteiler und gemischte Schaltungen */
+(function (root) {
+  const H = root.H || require('./util.js');
+  const sub = H.sub, z = H.z, R = H.R;
+  const POOL_T = [100, 150, 200, 250, 300, 400, 500, 600, 750, 800, 1000, 1200, 1500, 2000, 2500, 3000];
+  const POOL_RL = [100, 150, 200, 300, 400, 500, 600, 750, 1000, 1200, 1500, 2000, 3000];
+  const POOL_G = [10, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 300];
+  const U_T = [10, 12, 15, 20, 24];
+  const U_G = [6, 9, 12, 18, 24, 30];
+  const nice = H.nice;
+
+  /* ---------- Spannungsteiler ---------- */
+  function teilerCtx(belastet) {
+    return H.find(() => {
+      const c = { u0: H.pick(U_T), r1: H.pick(POOL_T), r2: H.pick(POOL_T), rl: H.pick(POOL_RL) };
+      c.u2 = c.u0 * c.r2 / (c.r1 + c.r2); c.u1 = c.u0 - c.u2;
+      c.r2l = H.par(c.r2, c.rl); c.u2l = c.u0 * c.r2l / (c.r1 + c.r2l);
+      c.i = c.u0 / (c.r1 + c.r2); c.ib = c.u0 / (c.r1 + c.r2l); c.p = (c.u2 - c.u2l) / c.u2 * 100;
+      return c;
+    }, (c) => belastet ? nice(c.u2, c.r2l, c.u2l, c.p, c.ib * 1000) && c.p >= 8 && c.r2 >= 200 : c.r1 !== c.r2 && nice(c.u2, c.u1, c.i * 1000));
+  }
+
+  const qAufbau = () => {
+    const o = H.opts('Zwei Widerstände in Reihe an einer Spannungsquelle. Die Teilspannung wird an einem der beiden Widerstände abgegriffen.',
+      ['Zwei Widerstände parallel an einer Spannungsquelle. Die Teilspannung liegt an der Quelle.', 'Ein einzelner Widerstand, an dem die ganze Spannung abfällt.', 'Zwei Kondensatoren, die den Strom in zwei gleiche Hälften teilen.']);
+    return { topic: 'Spannungsteiler unbelastet', typ: 'auswahl', soll: 25, text: '<b>Wähle</b> die richtige Beschreibung: Wie ist ein Spannungsteiler aufgebaut?', ...o,
+      tipp: 'Das Bild zeigt es: Die Spannung wird in zwei Teile geteilt. Dafür braucht man Widerstände, die hintereinander liegen.',
+      loesung: 'Ein Spannungsteiler besteht aus zwei Widerständen in Reihe. Die Teilspannung greift man an einem der Widerstände ab, im Bild U' + sub('2') + ' an R' + sub('2') + '.' };
+  };
+  const qU2 = (c) => ({ topic: 'Spannungsteiler unbelastet', typ: 'zahl', einheit: 'V', soll: 60, antwort: c.u2, svg: H.svgTeiler({ u0: c.u0, r1: c.r1, r2: c.r2 }),
+    text: '<b>Berechne</b> die Teilspannung U' + sub('2') + ' des unbelasteten Spannungsteilers.',
+    tipp: 'Formel: U' + sub('2') + ' = U' + sub('0') + ' · R' + sub('2') + ' / (R' + sub('1') + ' + R' + sub('2') + '). Setze erst die Zahlen ein, dann rechne.',
+    loesung: 'U' + sub('2') + ' = U' + sub('0') + ' · R' + sub('2') + ' / (R' + sub('1') + ' + R' + sub('2') + ') = ' + z(c.u0) + ' V · ' + R(c.r2) + ' / (' + R(c.r1) + ' + ' + R(c.r2) + ') = <b>' + z(c.u2) + ' V</b>' });
+  const qU1 = (c) => ({ topic: 'Spannungsteiler unbelastet', typ: 'zahl', einheit: 'V', soll: 60, antwort: c.u1, svg: H.svgTeiler({ u0: c.u0, r1: c.r1, r2: c.r2 }),
+    text: '<b>Berechne</b> die Spannung U' + sub('1') + ' an R' + sub('1') + '.',
+    tipp: 'Entweder wie bei U' + sub('2') + ': U' + sub('1') + ' = U' + sub('0') + ' · R' + sub('1') + ' / (R' + sub('1') + ' + R' + sub('2') + '). Oder: U' + sub('1') + ' + U' + sub('2') + ' = U' + sub('0') + '.',
+    loesung: 'U' + sub('1') + ' = U' + sub('0') + ' · R' + sub('1') + ' / (R' + sub('1') + ' + R' + sub('2') + ') = ' + z(c.u0) + ' V · ' + R(c.r1) + ' / (' + R(c.r1) + ' + ' + R(c.r2) + ') = <b>' + z(c.u1) + ' V</b><br>Auch richtig: U' + sub('1') + ' = U' + sub('0') + ' − U' + sub('2') + ' = ' + z(c.u0) + ' V − ' + z(c.u2) + ' V' });
+  const qI = (c) => ({ topic: 'Spannungsteiler unbelastet', typ: 'zahl', einheit: 'mA', soll: 60, antwort: c.i * 1000, svg: H.svgTeiler({ u0: c.u0, r1: c.r1, r2: c.r2 }),
+    text: '<b>Berechne</b> den Strom I, der durch beide Widerstände fließt (Gesamtstrom des unbelasteten Teilers). Gib ihn in mA an.',
+    tipp: 'R' + sub('1') + ' und R' + sub('2') + ' liegen in Reihe: R' + sub('ges') + ' = R' + sub('1') + ' + R' + sub('2') + '. Dann I = U' + sub('0') + ' / R' + sub('ges') + '. Vergiss die Umrechnung in mA nicht (1 A = 1000 mA).',
+    loesung: 'R' + sub('ges') + ' = ' + R(c.r1) + ' + ' + R(c.r2) + ' = ' + R(c.r1 + c.r2) + '<br>I = U' + sub('0') + ' / R' + sub('ges') + ' = ' + z(c.u0) + ' V / ' + R(c.r1 + c.r2) + ' = ' + z(c.i, 6) + ' A = <b>' + z(c.i * 1000) + ' mA</b>' });
+
+  const qBelastetDef = (c) => {
+    const o = H.opts('Ein Verbraucher R<sub>L</sub> liegt parallel zu R<sub>2</sub> am Abgriff.', ['Ein Verbraucher R<sub>L</sub> liegt in Reihe zu R<sub>1</sub>.', 'Die Spannungsquelle wird zusätzlich belastet, der Abgriff bleibt frei.', 'R<sub>1</sub> und R<sub>2</sub> werden parallel geschaltet.']);
+    return { topic: 'Spannungsteiler belastet', typ: 'auswahl', soll: 30, svg: H.svgTeiler(c), ...o,
+      text: '<b>Wähle:</b> Was bedeutet „belasteter Spannungsteiler“?',
+      tipp: 'Schau auf das Bild: Der Verbraucher R<sub>L</sub> wird am Abgriff angeschlossen. Zwischen welchen beiden Punkten liegt er?',
+      loesung: 'Der Verbraucher R<sub>L</sub> wird an R<sub>2</sub> angeschlossen (Klemmen A und B), liegt also parallel zu R<sub>2</sub>.' };
+  };
+  const qR2L = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'Ω', soll: 75, antwort: c.r2l, svg: H.svgTeiler(c),
+    text: '<b>Berechne</b> den Ersatzwiderstand R' + sub('2L') + ' aus R' + sub('2') + ' und R' + sub('L') + ' (Parallelschaltung).',
+    tipp: 'Formel für zwei parallele Widerstände: R' + sub('2L') + ' = R' + sub('2') + ' · R' + sub('L') + ' / (R' + sub('2') + ' + R' + sub('L') + '). Das Ergebnis muss kleiner sein als der kleinere der beiden.',
+    loesung: 'R' + sub('2L') + ' = R' + sub('2') + ' · R' + sub('L') + ' / (R' + sub('2') + ' + R' + sub('L') + ') = ' + R(c.r2) + ' · ' + R(c.rl) + ' / (' + R(c.r2) + ' + ' + R(c.rl) + ') = <b>' + z(c.r2l) + ' Ω</b>' });
+  const qU2L = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'V', soll: 75, antwort: c.u2l, svg: H.svgTeiler(c),
+    text: '<b>Berechne</b> die Spannung U' + sub('2L') + ' am belasteten Teiler. Ersatzwiderstand R' + sub('2L') + ' = ' + z(c.r2l) + ' Ω (gegeben).',
+    tipp: 'Jetzt ist R' + sub('2L') + ' der untere Widerstand des Spannungsteilers: U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+    loesung: 'U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ') = ' + z(c.u0) + ' V · ' + z(c.r2l) + ' Ω / (' + R(c.r1) + ' + ' + z(c.r2l) + ' Ω) = <b>' + z(c.u2l) + ' V</b>' });
+  const qIb = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'mA', soll: 75, antwort: c.ib * 1000, svg: H.svgTeiler(c),
+    text: 'Ersatzwiderstand R' + sub('2L') + ' = ' + z(c.r2l) + ' Ω (gegeben). <b>Berechne</b> den Gesamtstrom I durch R' + sub('1') + ' im belasteten Zustand in mA.',
+    tipp: 'R' + sub('1') + ' und R' + sub('2L') + ' liegen in Reihe: I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + '). Dann in mA umrechnen.',
+    loesung: 'I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + ') = ' + z(c.u0) + ' V / (' + R(c.r1) + ' + ' + z(c.r2l) + ' Ω) = <b>' + z(c.ib * 1000) + ' mA</b>' });
+
+  const qU2Ldirekt = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'V', soll: 120, antwort: c.u2l, svg: H.svgTeiler(c),
+    text: '<b>Berechne</b> die Spannung U' + sub('2L') + ' am belasteten Spannungsteiler.',
+    tipp: 'R' + sub('L') + ' liegt parallel zu R' + sub('2') + ': erst R' + sub('2L') + ' = R' + sub('2') + ' · R' + sub('L') + ' / (R' + sub('2') + ' + R' + sub('L') + '). Dann wie beim unbelasteten Teiler: U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+    loesung: 'R' + sub('2L') + ' = ' + R(c.r2) + ' · ' + R(c.rl) + ' / (' + R(c.r2) + ' + ' + R(c.rl) + ') = ' + z(c.r2l) + ' Ω<br>U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ') = ' + z(c.u0) + ' V · ' + z(c.r2l) + ' Ω / (' + R(c.r1) + ' + ' + z(c.r2l) + ' Ω) = <b>' + z(c.u2l) + ' V</b>' });
+  const qIbdirekt = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'mA', soll: 100, antwort: c.ib * 1000, svg: H.svgTeiler(c),
+    text: '<b>Berechne</b> den Gesamtstrom I durch R' + sub('1') + ' im belasteten Zustand in mA.',
+    tipp: 'R' + sub('1') + ' liegt in Reihe zu R' + sub('2L') + ' (= R' + sub('2') + ' ∥ R' + sub('L') + '): I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+    loesung: 'R' + sub('2L') + ' = ' + z(c.r2l) + ' Ω<br>I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + ') = ' + z(c.u0) + ' V / (' + R(c.r1) + ' + ' + z(c.r2l) + ' Ω) = <b>' + z(c.ib * 1000) + ' mA</b>' });
+  const qEinbruch = (c) => ({ topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: '%', soll: 75, antwort: (c.u2 - c.u2l) / c.u2 * 100, svg: H.svgTeiler(c),
+    text: 'Unbelastet liegen am Abgriff U' + sub('2') + ' = ' + z(c.u2) + ' V, belastet nur noch U' + sub('2L') + ' = ' + z(c.u2l) + ' V. <b>Berechne</b>, um wie viel Prozent die Spannung eingebrochen ist.',
+    tipp: 'Der Einbruch ist der Unterschied zwischen unbelastet und belastet, bezogen auf den unbelasteten Wert: (U' + sub('2') + ' − U' + sub('2L') + ') / U' + sub('2') + ' · 100 %.',
+    loesung: '(U' + sub('2') + ' − U' + sub('2L') + ') / U' + sub('2') + ' · 100 % = (' + z(c.u2) + ' V − ' + z(c.u2l) + ' V) / ' + z(c.u2) + ' V · 100 % = <b>' + z((c.u2 - c.u2l) / c.u2 * 100) + ' %</b>' });
+
+  const qSoll = () => {
+    const s = H.find(() => { const u0 = H.pick([12, 24]), r1 = H.pick([100, 150, 200, 300, 400, 500, 600, 1000, 1200, 2000]), u2 = u0 === 12 ? H.pick([3, 4, 5, 8, 9]) : H.pick([4, 6, 8, 9, 12, 16]); return { u0, r1, u2, r2: r1 * u2 / (u0 - u2) }; }, (s) => nice(s.r2));
+    const u0 = s.u0, r1 = s.r1, u2 = s.u2, r2 = s.r2, c = { u0, r1, r2, r2q: true };
+    return { topic: 'Spannungsteiler unbelastet', typ: 'zahl', einheit: 'Ω', soll: 90, antwort: r2, svg: H.svgTeiler(c),
+      text: 'Mission: Aus U' + sub('0') + ' = ' + z(u0) + ' V soll am Abgriff genau U' + sub('2') + ' = ' + z(u2) + ' V entstehen (unbelastet). R' + sub('1') + ' = ' + R(r1) + '. <b>Berechne</b> R' + sub('2') + '.',
+      tipp: 'In der Reihenschaltung verhalten sich die Widerstände wie die Spannungen: R' + sub('2') + ' / R' + sub('1') + ' = U' + sub('2') + ' / U' + sub('1') + '. Zuerst U' + sub('1') + ' = U' + sub('0') + ' − U' + sub('2') + ' berechnen.',
+      loesung: 'U' + sub('1') + ' = U' + sub('0') + ' − U' + sub('2') + ' = ' + z(u0) + ' V − ' + z(u2) + ' V = ' + z(u0 - u2) + ' V<br>R' + sub('2') + ' = R' + sub('1') + ' · U' + sub('2') + ' / U' + sub('1') + ' = ' + R(r1) + ' · ' + z(u2) + ' V / ' + z(u0 - u2) + ' V = <b>' + z(r2) + ' Ω</b>' };
+  };
+  const qStabil = () => {
+    const o = H.opts('R<sub>1</sub> und R<sub>2</sub> deutlich kleiner wählen (kleine Widerstände im Vergleich zu R<sub>L</sub>).', ['R<sub>1</sub> und R<sub>2</sub> größer wählen.', 'R<sub>L</sub> kleiner machen.', 'Nur R<sub>1</sub> verdoppeln.']);
+    return { topic: 'Spannungsteiler belastet', typ: 'auswahl', soll: 40, ...o,
+      text: '<b>Beurteile:</b> Was macht die Spannung am Abgriff unter Last stabiler (weniger Einbruch)?',
+      tipp: 'Je größer R<sub>L</sub> im Vergleich zu R<sub>2</sub>, desto weniger verändert der Verbraucher den unteren Widerstand R<sub>2L</sub>.',
+      loesung: 'Sind R<sub>1</sub> und R<sub>2</sub> klein gegenüber R<sub>L</sub>, ändert die Last R<sub>2</sub> kaum. Preis: Der Gesamtstrom durch den Teiler wird größer.' };
+  };
+  const qKleineWid = () => {
+    const s = H.find(() => { const rB = H.pick([100, 150, 200, 300]), rl = H.pick([100, 150, 200, 300, 400, 600, 900, 1200]); const r2l = H.par(rB, rl); return { rB, rl, r2l, u2l: 12 * r2l / (rB + r2l) }; }, (s) => nice(s.r2l, s.u2l) && s.rl > s.rB);
+    const rB = s.rB, rl = s.rl, u0 = 12, r2l = s.r2l, u2l = s.u2l;
+    const cB = { u0, r1: rB, r2: rB, rl };
+    return { topic: 'Spannungsteiler belastet', typ: 'zahl', einheit: 'V', soll: 90, antwort: u2l, svg: H.svgTeiler(cB),
+      text: 'Teiler A hat R' + sub('1') + ' = R' + sub('2') + ' = 1 kΩ, Teiler B (Bild) hat R' + sub('1') + ' = R' + sub('2') + ' = ' + R(rB) + '. Beide sind mit R' + sub('L') + ' = ' + R(rl) + ' belastet, U' + sub('0') + ' = 12 V. <b>Berechne</b> U' + sub('2L') + ' von Teiler B.',
+      tipp: 'Erst R' + sub('2L') + ' = R' + sub('2') + ' ∥ R' + sub('L') + ' berechnen, dann U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+      loesung: 'R' + sub('2L') + ' = ' + R(rB) + ' · ' + R(rl) + ' / (' + R(rB) + ' + ' + R(rl) + ') = ' + z(r2l) + ' Ω<br>U' + sub('2L') + ' = ' + z(u0) + ' V · ' + z(r2l) + ' Ω / (' + R(rB) + ' + ' + z(r2l) + ' Ω) = <b>' + z(u2l) + ' V</b><br>Teiler B bricht weniger ein als Teiler A (1 kΩ).' };
+  };
+
+
+  /* ---------- Vergleich: Stabilität gegen Stromverbrauch (wie Übung 03, A3) ---------- */
+  function vglCtx() {
+    return H.find(() => {
+      const [u0, rA, rB, rl] = H.pick([[12, 600, 150, 300], [12, 600, 200, 300], [12, 900, 300, 450], [12, 1200, 300, 600], [12, 3600, 300, 450], [20, 1200, 300, 600], [24, 900, 300, 450], [24, 1200, 300, 600], [24, 1200, 400, 600], [24, 3600, 300, 450]]); /* alle Werte höchstens 1 Nachkommastelle */
+      const c = { u0, rA, rB, rl, u2: u0 / 2 };
+      for (const k of ['A', 'B']) { const r = c['r' + k], r2l = H.par(r, rl); c['r2l' + k] = r2l; c['u2l' + k] = u0 * r2l / (r + r2l); c['i' + k] = u0 / (r + r2l); c['p' + k] = (c.u2 - c['u2l' + k]) / c.u2 * 100; c['i0' + k] = u0 / (2 * r); }
+      return c;
+    }, (c) => c.rl > c.rB && c.rl < c.rA && nice(c.u2, c.r2lA, c.u2lA, c.r2lB, c.u2lB, c.iA * 1000, c.iB * 1000, c.pA, c.pB));
+  }
+  const svgV = (c, k) => H.svgTeiler({ u0: c.u0, r1: c['r' + k], r2: c['r' + k], rl: c.rl });
+  const vglText = (c) => 'Zwei Spannungsteiler sollen aus U' + sub('0') + ' = ' + z(c.u0) + ' V unbelastet ' + z(c.u2) + ' V liefern. Teiler A: R' + sub('1') + ' = R' + sub('2') + ' = ' + R(c.rA) + '. Teiler B: R' + sub('1') + ' = R' + sub('2') + ' = ' + R(c.rB) + '. Beide werden mit R' + sub('L') + ' = ' + R(c.rl) + ' belastet. ';
+  const qVglU = (c, k) => ({ topic: 'Stabilität und Stromverbrauch', typ: 'zahl', einheit: 'V', soll: 90, antwort: c['u2l' + k], svg: svgV(c, k),
+    text: vglText(c) + '<b>Berechne</b> die Spannung U' + sub('2L') + ' von Teiler ' + k + ' (Bild).',
+    tipp: 'Erst R' + sub('2L') + ' = R' + sub('2') + ' ∥ R' + sub('L') + ', dann U' + sub('2L') + ' = U' + sub('0') + ' · R' + sub('2L') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+    loesung: 'R' + sub('2L') + ' = ' + R(c['r' + k]) + ' · ' + R(c.rl) + ' / (' + R(c['r' + k]) + ' + ' + R(c.rl) + ') = ' + z(c['r2l' + k]) + ' Ω<br>U' + sub('2L') + ' = ' + z(c.u0) + ' V · ' + z(c['r2l' + k]) + ' Ω / (' + R(c['r' + k]) + ' + ' + z(c['r2l' + k]) + ' Ω) = <b>' + z(c['u2l' + k]) + ' V</b><br>Einbruch gegenüber ' + z(c.u2) + ' V: ' + z(c['p' + k]) + ' %' });
+  const qVglI = (c, k) => ({ topic: 'Stabilität und Stromverbrauch', typ: 'zahl', einheit: 'mA', soll: 75, antwort: c['i' + k] * 1000, svg: svgV(c, k),
+    text: vglText(c) + '<b>Berechne</b> den Gesamtstrom I, den Teiler ' + k + ' aus der Quelle zieht, in mA.',
+    tipp: 'R' + sub('1') + ' und R' + sub('2L') + ' liegen in Reihe: I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + ').',
+    loesung: 'R' + sub('2L') + ' = ' + z(c['r2l' + k]) + ' Ω<br>I = U' + sub('0') + ' / (R' + sub('1') + ' + R' + sub('2L') + ') = ' + z(c.u0) + ' V / (' + R(c['r' + k]) + ' + ' + z(c['r2l' + k]) + ' Ω) = <b>' + z(c['i' + k] * 1000) + ' mA</b>' });
+  const qVglUrteil = (c) => { const o = H.opts('Teiler B: Seine Spannung bricht weniger ein, er braucht aber mehr Strom aus der Quelle.',
+      ['Teiler A: Seine Spannung bricht weniger ein und er braucht weniger Strom.', 'Teiler B: Seine Spannung bricht weniger ein und er braucht weniger Strom.', 'Beide sind gleich gut, weil beide unbelastet ' + z(c.u2) + ' V liefern.']);
+    return { topic: 'Stabilität und Stromverbrauch', typ: 'auswahl', soll: 45, ...o,
+      text: 'Ergebnis: Teiler A (' + R(c.rA) + ') liefert belastet ' + z(c.u2lA) + ' V bei ' + z(c.iA * 1000) + ' mA, Teiler B (' + R(c.rB) + ') liefert ' + z(c.u2lB) + ' V bei ' + z(c.iB * 1000) + ' mA. Gewünscht sind ' + z(c.u2) + ' V. <b>Beurteile:</b> Welcher Teiler hält die Spannung stabiler, und was ist der Preis dafür?',
+      tipp: 'Vergleiche, wie weit U' + sub('2L') + ' jeweils unter ' + z(c.u2) + ' V fällt. Vergleiche dann die beiden Ströme.',
+      loesung: 'Teiler B bricht nur um ' + z(c.pB) + ' % ein, Teiler A um ' + z(c.pA) + ' %. Dafür zieht B ' + z(c.iB * 1000) + ' mA statt ' + z(c.iA * 1000) + ' mA. Merke: Je kleiner R' + sub('1') + ' und R' + sub('2') + ' im Vergleich zu R' + sub('L') + ', desto stabiler die Spannung, aber desto größer der Stromverbrauch (Querstrom, Verluste, Batterie leer).' }; };
+  const qVglFaust = () => { const o = H.opts('Die Teilerwiderstände so wählen, dass R<sub>L</sub> deutlich größer als R<sub>2</sub> ist (etwa 10-mal). Dann bleibt die Spannung stabil, ohne unnötig viel Strom zu verbrauchen.',
+      ['R<sub>2</sub> möglichst groß wählen, dann ist die Spannung immer stabil.', 'R<sub>L</sub> möglichst klein machen.', 'Die Spannung U<sub>0</sub> erhöhen, dann bricht nichts mehr ein.']);
+    return { topic: 'Stabilität und Stromverbrauch', typ: 'auswahl', soll: 40, ...o,
+      text: 'Ein Sensor (R<sub>L</sub>) soll aus einem Spannungsteiler versorgt werden, der an einer Batterie hängt. <b>Wähle</b> die sinnvolle Faustregel.',
+      tipp: 'Ein großer R<sub>L</sub> verändert R<sub>2L</sub> kaum. Zu kleine Teilerwiderstände kosten aber viel Strom.',
+      loesung: 'Ist R<sub>L</sub> viel größer als R<sub>2</sub> (z. B. 10-mal), gilt R<sub>2L</sub> ≈ R<sub>2</sub>, die Spannung bleibt fast gleich. Noch kleinere Widerstände machen sie kaum stabiler, kosten aber deutlich mehr Strom.' }; };
+
+  /* ---------- gemischte Schaltungen ---------- */
+  function mix(typ) {
+    const c = H.find(() => {
+      const r = [H.pick(POOL_G), H.pick(POOL_G), H.pick(POOL_G), H.pick(POOL_G)], u = H.pick(U_G), c = { typ, u, r };
+      if (typ === 'T1') { c.r23 = H.par(r[1], r[2]); c.rg = r[0] + c.r23; c.zw = [c.r23]; }
+      else if (typ === 'T2') { c.rg = H.par(r[0] + r[1], r[2]); c.i12 = u / (r[0] + r[1]); c.zw = [c.i12 * 1000, c.i12 * r[0]]; }
+      else if (typ === 'T3') { c.rg = 1 / (1 / r[0] + 1 / (r[1] + r[2]) + 1 / r[3]); c.i23 = u / (r[1] + r[2]); c.zw = [c.i23 * 1000, c.i23 * r[1]]; }
+      else { c.r12 = H.par(r[0], r[1]); c.r34 = H.par(r[2], r[3]); c.rg = c.r12 + c.r34; c.zw = [c.r12, c.r34]; }
+      c.ig = u / c.rg;
+      if (typ === 'T4') { c.u12 = c.ig * c.r12; c.i1 = c.u12 / r[0]; c.zw.push(c.u12, c.i1 * 1000); }
+      return c;
+    }, (c) => c.ig <= 0.6 && nice(c.rg, c.ig * 1000, ...c.zw));
+    c.svg = H.svgGemischt(c);
+    return c;
+  }
+  const rgSchritte = {
+    T1: (c) => 'R' + sub('23') + ' = R' + sub('2') + ' ∥ R' + sub('3') + ' = ' + R(c.r[1]) + ' · ' + R(c.r[2]) + ' / (' + R(c.r[1]) + ' + ' + R(c.r[2]) + ') = ' + z(H.par(c.r[1], c.r[2])) + ' Ω<br>R' + sub('G') + ' = R' + sub('1') + ' + R' + sub('23') + ' = ' + R(c.r[0]) + ' + ' + z(H.par(c.r[1], c.r[2])) + ' Ω = <b>' + z(c.rg) + ' Ω</b>',
+    T2: (c) => 'R' + sub('12') + ' = R' + sub('1') + ' + R' + sub('2') + ' = ' + R(c.r[0]) + ' + ' + R(c.r[1]) + ' = ' + R(c.r[0] + c.r[1]) + '<br>R' + sub('G') + ' = R' + sub('12') + ' ∥ R' + sub('3') + ' = ' + R(c.r[0] + c.r[1]) + ' · ' + R(c.r[2]) + ' / (' + R(c.r[0] + c.r[1]) + ' + ' + R(c.r[2]) + ') = <b>' + z(c.rg) + ' Ω</b>',
+    T3: (c) => 'R' + sub('23') + ' = R' + sub('2') + ' + R' + sub('3') + ' = ' + R(c.r[1]) + ' + ' + R(c.r[2]) + ' = ' + R(c.r[1] + c.r[2]) + '<br>1/R' + sub('G') + ' = 1/R' + sub('1') + ' + 1/R' + sub('23') + ' + 1/R' + sub('4') + ' → R' + sub('G') + ' = <b>' + z(c.rg) + ' Ω</b>',
+    T4: (c) => 'R' + sub('12') + ' = R' + sub('1') + ' ∥ R' + sub('2') + ' = ' + z(H.par(c.r[0], c.r[1])) + ' Ω, R' + sub('34') + ' = R' + sub('3') + ' ∥ R' + sub('4') + ' = ' + z(H.par(c.r[2], c.r[3])) + ' Ω<br>R' + sub('G') + ' = R' + sub('12') + ' + R' + sub('34') + ' = <b>' + z(c.rg) + ' Ω</b>'
+  };
+  const hintRg = {
+    T1: 'R' + sub('2') + ' und R' + sub('3') + ' liegen parallel: erst R' + sub('23') + ' = R' + sub('2') + ' · R' + sub('3') + ' / (R' + sub('2') + ' + R' + sub('3') + '). Dann liegt R' + sub('1') + ' in Reihe dazu.',
+    T2: 'R' + sub('1') + ' und R' + sub('2') + ' liegen in Reihe: erst R' + sub('12') + ' = R' + sub('1') + ' + R' + sub('2') + '. Dann liegt R' + sub('12') + ' parallel zu R' + sub('3') + '.',
+    T3: 'Zuerst den Zweig R' + sub('2') + ' + R' + sub('3') + ' (Reihe) zusammenfassen. Danach liegen drei Zweige parallel: 1/R' + sub('G') + ' = 1/R' + sub('1') + ' + 1/R' + sub('23') + ' + 1/R' + sub('4') + '.',
+    T4: 'Zwei parallele Paare liegen in Reihe: erst R' + sub('12') + ' = R' + sub('1') + ' ∥ R' + sub('2') + ' und R' + sub('34') + ' = R' + sub('3') + ' ∥ R' + sub('4') + ', dann beide addieren.'
+  };
+  const qRg = (typ) => { const c = mix(typ); return { topic: 'Gemischte Schaltungen', typ: 'zahl', einheit: 'Ω', soll: 100, antwort: c.rg, svg: c.svg,
+    text: '<b>Berechne</b> Schritt für Schritt den Gesamtwiderstand R' + sub('G') + '.', tipp: hintRg[typ], loesung: rgSchritte[typ](c) }; };
+
+  const qT2I12 = () => { const c = mix('T2'); const i12 = c.u / (c.r[0] + c.r[1]);
+    return { topic: 'Gemischte Schaltungen', typ: 'zahl', einheit: 'mA', soll: 90, antwort: i12 * 1000, svg: c.svg,
+      text: 'Die Spannungsquelle liefert U' + sub('G') + ' = ' + z(c.u) + ' V. <b>Berechne</b> den Strom I' + sub('12') + ' durch R' + sub('1') + ' und R' + sub('2') + ' in mA.',
+      tipp: 'Der Zweig R' + sub('1') + ' + R' + sub('2') + ' liegt direkt an der Quelle. Parallele Zweige haben dieselbe Spannung U' + sub('G') + '. Rechne I' + sub('12') + ' = U' + sub('G') + ' / (R' + sub('1') + ' + R' + sub('2') + ').',
+      loesung: 'R' + sub('12') + ' = ' + R(c.r[0]) + ' + ' + R(c.r[1]) + ' = ' + R(c.r[0] + c.r[1]) + '<br>I' + sub('12') + ' = U' + sub('G') + ' / R' + sub('12') + ' = ' + z(c.u) + ' V / ' + R(c.r[0] + c.r[1]) + ' = <b>' + z(i12 * 1000) + ' mA</b>' }; };
+  const qT3U2 = () => { const c = mix('T3'); const i23 = c.u / (c.r[1] + c.r[2]), u2 = i23 * c.r[1];
+    return { topic: 'Gemischte Schaltungen', typ: 'zahl', einheit: 'V', soll: 100, antwort: u2, svg: c.svg,
+      text: 'Die Spannungsquelle liefert U' + sub('G') + ' = ' + z(c.u) + ' V. <b>Berechne</b> die Spannung U' + sub('2') + ' an R' + sub('2') + '.',
+      tipp: 'Der mittlere Zweig (R' + sub('2') + ' + R' + sub('3') + ') liegt an U' + sub('G') + '. Erst den Strom I' + sub('23') + ' = U' + sub('G') + ' / (R' + sub('2') + ' + R' + sub('3') + '), dann U' + sub('2') + ' = I' + sub('23') + ' · R' + sub('2') + '.',
+      loesung: 'I' + sub('23') + ' = U' + sub('G') + ' / (R' + sub('2') + ' + R' + sub('3') + ') = ' + z(c.u) + ' V / ' + R(c.r[1] + c.r[2]) + ' = ' + z(i23 * 1000) + ' mA<br>U' + sub('2') + ' = I' + sub('23') + ' · R' + sub('2') + ' = ' + z(i23 * 1000) + ' mA · ' + R(c.r[1]) + ' = <b>' + z(u2) + ' V</b>' }; };
+  const qT4 = () => { const c = mix('T4'); const r12 = H.par(c.r[0], c.r[1]), u12 = c.ig * r12, i1 = u12 / c.r[0];
+    return { topic: 'Gemischte Schaltungen', typ: 'zahl', einheit: 'mA', soll: 150, antwort: i1 * 1000, svg: c.svg,
+      text: 'Die Spannungsquelle liefert U' + sub('G') + ' = ' + z(c.u) + ' V. <b>Berechne</b> den Strom I' + sub('1') + ' durch R' + sub('1') + ' in mA.',
+      tipp: 'Erst R' + sub('G') + ' = R' + sub('12') + ' + R' + sub('34') + ' (zwei parallele Paare in Reihe), dann I' + sub('G') + ' = U' + sub('G') + ' / R' + sub('G') + '. Er fließt durch das obere Paar. Die Spannung am Paar ist U' + sub('12') + ' = I' + sub('G') + ' · R' + sub('12') + ', dann I' + sub('1') + ' = U' + sub('12') + ' / R' + sub('1') + '.',
+      loesung: 'R' + sub('12') + ' = ' + R(c.r[0]) + ' ∥ ' + R(c.r[1]) + ' = ' + z(r12) + ' Ω, R' + sub('34') + ' = ' + R(c.r[2]) + ' ∥ ' + R(c.r[3]) + ' = ' + z(c.r34) + ' Ω<br>R' + sub('G') + ' = ' + z(c.rg) + ' Ω<br>I' + sub('G') + ' = U' + sub('G') + ' / R' + sub('G') + ' = ' + z(c.u) + ' V / ' + z(c.rg) + ' Ω = ' + z(c.ig * 1000) + ' mA<br>U' + sub('12') + ' = I' + sub('G') + ' · R' + sub('12') + ' = ' + z(u12) + ' V<br>I' + sub('1') + ' = U' + sub('12') + ' / R' + sub('1') + ' = ' + z(u12) + ' V / ' + R(c.r[0]) + ' = <b>' + z(i1 * 1000) + ' mA</b>' }; };
+  const qFehler = () => { const c = mix('T1'); const sum = c.r[0] + c.r[1] + c.r[2];
+    const o = H.opts('R<sub>2</sub> und R<sub>3</sub> liegen parallel. Sie müssen zuerst als Parallelschaltung zusammengefasst werden.', ['R<sub>1</sub> darf nicht addiert werden.', 'Alle drei Widerstände müssen parallel gerechnet werden.', 'Tim hat richtig gerechnet.']);
+    return { topic: 'Gemischte Schaltungen', typ: 'auswahl', soll: 45, svg: c.svg, ...o,
+      text: 'Tim rechnet: R<sub>G</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub> = ' + R(c.r[0]) + ' + ' + R(c.r[1]) + ' + ' + R(c.r[2]) + ' = ' + R(sum) + '. <b>Finde den Fehler:</b> Was hat Tim falsch gemacht?',
+      tipp: 'Schau im Bild, wie R<sub>2</sub> und R<sub>3</sub> an die Knotenpunkte angeschlossen sind. Liegen sie hintereinander oder nebeneinander?',
+      loesung: 'R<sub>2</sub> und R<sub>3</sub> hängen an denselben zwei Knotenpunkten, sie sind parallel. Richtig: R<sub>G</sub> = ' + z(c.rg) + ' Ω, und der Gesamtwiderstand muss kleiner sein als R<sub>1</sub> + R<sub>2</sub>.' }; };
+
+  const GAME = {
+    id: 'spiel1', titel: 'Teiler und Netze', untertitel: 'Spannungsteiler und gemischte Schaltungen', dauer: 20, seed: 11,
+    levels: [
+      { titel: 'Level 1: Aufwärmen', intro: 'Spannungsteiler ohne Last: Du bekommst den Werkstattschlüssel!', ctx: () => teilerCtx(false),
+        fragen: [() => qAufbau(), (c) => qU2(c), (c) => qU1(c), (c) => qI(c)] },
+      { titel: 'Level 2: Unter Last', intro: 'Jetzt hängt ein Verbraucher am Abgriff. Wie stark bricht die Spannung ein?', ctx: () => teilerCtx(true),
+        fragen: [(c) => qBelastetDef(c), (c) => qU2Ldirekt(c), (c) => qIbdirekt(c), (c) => qEinbruch(c)] },
+      { titel: 'Level 3: Sollwert-Mission', intro: 'Ein Sensor braucht genau die richtige Spannung. Du baust den Teiler passend.', ctx: () => ({}),
+        fragen: [() => qSoll()] },
+      { titel: 'Level 4: Stabil oder sparsam?', intro: 'Zwei Teiler liefern dieselbe Spannung. Welcher hält sie unter Last besser, und was kostet das an Strom?', ctx: vglCtx,
+        fragen: [(c) => qVglU(c, 'A'), (c) => qVglU(c, 'B'), (c) => qVglI(c, 'A'), (c) => qVglI(c, 'B'), (c) => qVglUrteil(c), () => qVglFaust()] },
+      { titel: 'Level 5: Gemischte Schaltungen', intro: 'Reihe und parallel gemischt. Fasse zusammen, dann rechne Teilgrößen.', ctx: () => ({}),
+        fragen: [() => qRg('T1'), () => qT2I12(), () => qT3U2(), () => qRg('T4'), () => qT4(), () => qFehler()] }
+    ]
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = GAME; else root.GAME_DEF = GAME;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Spielablauf: Start, Level, Fragen, Punkte, Ergebnis, Senden. Braucht window.GAME_DEF, window.H, optional window.SPIEL_CONFIG */
+(function () {
+  const G = window.GAME_DEF, H = window.H;
+  const app = document.getElementById('app');
+  const RAENGE = [[0, '🔧', 'Praktikant/in'], [0.25, '🛠️', 'Azubi'], [0.45, '⚡', 'Geselle / Gesellin'], [0.65, '🔌', 'Elektroniker/in'], [0.85, '👑', 'Meister/in']];
+  const nFragen = G.levels.reduce((a, l) => a + l.fragen.length, 0);
+  const maxNormal = nFragen * 150 + G.levels.length * 100; /* 100 × Serie bis 1,5 */
+  let st = null, timer = null;
+  /* feste Werte: Zufallszahlen mit festem Startwert, damit Spiel und Lösungs-PDF übereinstimmen */
+  const RND = Math.random;
+  function plan() { let s = G.seed >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    try { return G.levels.map((lv) => { const c = lv.ctx(); return lv.fragen.map((f) => f(c)); }); } finally { Math.random = RND; } }
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const mult = (streak) => 1 + 0.1 * Math.min(streak, 5);
+  const zahl = (x) => H.z(x, 1);
+  const rangVon = (p) => { let r = RAENGE[0]; RAENGE.forEach((x) => { if (p / maxNormal >= x[0]) r = x; }); return r; };
+
+  function ui(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function kopf() {
+    const li = st.li + 1;
+    return '<header><div class="bar"><div class="titel">' + esc(G.titel) + '</div><div class="stat"><span class="chip">Level ' + li + '/' + G.levels.length + '</span><span class="chip">Frage ' + (st.done + 1) + '/' + nFragen + '</span>'
+      + '<span class="chip pts">' + st.score + ' P.</span><span class="chip">🔥 ' + st.streak + '</span></div></div>'
+      + '<div class="track"><i style="width:' + Math.round(100 * st.done / nFragen) + '%"></i></div></header>';
+  }
+
+  /* ---------- Start ---------- */
+  function screenStart() {
+    stopTimer();
+    ui('<main class="start"><div class="hero"><div class="logo">⚡</div><h1>' + esc(G.titel) + '</h1><p class="sub">' + esc(G.untertitel) + '</p></div>'
+      + '<div class="card"><h2>So funktioniert das Spiel</h2><ul class="regeln">'
+      + '<li><b>' + G.levels.length + ' Level</b>, ' + nFragen + ' Fragen, etwa ' + G.dauer + ' Minuten.</li>'
+      + '<li>Jede Frage bringt <b>100 Punkte</b>. Die Zeit spielt keine Rolle: Hauptsache richtig!</li>'
+      + '<li>Jede richtige Antwort im ersten Versuch baut deine <b>Serie 🔥</b> auf: bis zu <b>×1,5</b> Punkte.</li>'
+      + '<li>Du hast <b>2 Versuche</b> (2. Versuch: nur 50 Punkte). Ein <b>Tipp</b> kostet 30 Punkte.</li>'
+      + '<li>Für jede Frage gibt es eine <b>großzügige Zeitgrenze</b> (je nach Rechenschritten 1½ bis 6 Minuten). Läuft sie ab, gibt es 0 Punkte.</li>'
+      + '<li>Erlaubt: <b>Taschenrechner und Formelsammlung</b>. Bei jedem Level ohne Fehler gibt es <b>+100 Bonus</b>.</li>'
+      + '<li>Die Lösungswege zu allen Fragen stehen im Lösungsheft (PDF). Die Nummer oben an jeder Frage passt dazu.</li></ul>'
+      + '<button id="los" class="pri gross">Spiel starten</button></div></main>');
+    document.getElementById('los').onclick = () => {
+      st = { li: 0, qi: 0, done: 0, score: 0, streak: 0, best: 0, log: [], t0: Date.now(), plan: plan() };
+      screenLevel();
+    };
+  }
+
+  /* ---------- Level ---------- */
+  function screenLevel() {
+    stopTimer();
+    const lv = G.levels[st.li];
+    st.qi = 0; st.fehlLevel = 0; st.richtigLevel = 0;
+    ui(kopf() + '<main class="center"><div class="card levelcard"><div class="lvnr">Level ' + (st.li + 1) + ' von ' + G.levels.length + '</div><h1>' + esc(lv.titel.replace(/^Level \d+: /, '')) + '</h1><p class="intro">' + esc(lv.intro) + '</p><p class="note">' + lv.fragen.length + ' Fragen</p><button id="go" class="pri gross">Los geht\'s</button></div></main>');
+    document.getElementById('go').onclick = screenFrage;
+  }
+
+  /* ---------- Frage ---------- */
+  function screenFrage() {
+    stopTimer();
+    const lv = G.levels[st.li];
+    const q = Object.assign({}, st.plan[st.li][st.qi]);
+    st.q = q; st.versuch = 0; st.tipp = false; st.tStart = Date.now(); st.falsche = {};
+    let eing;
+    if (q.typ === 'zahl') eing = '<div class="eingabe"><input id="ant" type="text" inputmode="decimal" autocomplete="off" placeholder="Antwort"><span class="einheit">' + esc(q.einheit) + '</span><button id="pruef" class="pri">Prüfen</button></div>';
+    else eing = '<div class="opts">' + q.optionen.map((o, i) => '<button class="opt" data-i="' + i + '"><span class="buch">' + 'ABCD'[i] + '</span><span>' + o + '</span></button>').join('') + '</div>';
+    ui(kopf() + '<main><div class="card q"><div class="thema">Frage ' + (st.li + 1) + '.' + (st.qi + 1) + ' · ' + esc(q.topic) + '</div>'
+      + '<div class="uhr" id="uhr"></div>'
+      + (q.svg ? '<div class="bild">' + q.svg + '</div>' : '') + '<p class="frage">' + q.text + '</p>' + eing
+      + '<div id="fb" class="fb"></div><div class="aktion"><button id="tipp" class="sek">💡 Tipp (−30 P.)</button></div><div id="tippbox"></div><div id="ergebnis"></div></div></main>');
+    const limit = Math.min(360, Math.max(90, Math.round(q.soll * 3 / 30) * 30)), uhr = document.getElementById('uhr');
+    const tick = () => { const rest = Math.max(0, limit - Math.floor((Date.now() - st.tStart) / 1000));
+      uhr.textContent = '⏱ ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0'); uhr.classList.toggle('knapp', rest <= 30);
+      if (rest <= 0) { stopTimer(); falsch(true); } };
+    tick(); timer = setInterval(tick, 500);
+    document.getElementById('tipp').onclick = () => { st.tipp = true; document.getElementById('tippbox').innerHTML = '<div class="tippbox">💡 ' + q.tipp + '</div>'; document.getElementById('tipp').disabled = true; };
+    if (q.typ === 'zahl') {
+      const inp = document.getElementById('ant'); inp.focus();
+      const pr = () => pruefenZahl(inp.value);
+      document.getElementById('pruef').onclick = pr; inp.onkeydown = (e) => { if (e.key === 'Enter') pr(); };
+    } else {
+      document.querySelectorAll('.opt').forEach((b) => { b.onclick = () => pruefenAuswahl(parseInt(b.dataset.i, 10), b); });
+    }
+  }
+
+  function pruefenZahl(txt) {
+    const q = st.q, x = H.parse(txt), fb = document.getElementById('fb');
+    if (isNaN(x)) { fb.className = 'fb no'; fb.textContent = 'Bitte nur eine Zahl eingeben, zum Beispiel 12,5.'; return; }
+    const ok = Math.abs(x - q.antwort) <= Math.abs(q.antwort) * 0.01 + 1e-9;
+    if (ok) return richtig();
+    st.versuch++;
+    const inp = document.getElementById('ant'); inp.classList.add('wackel'); setTimeout(() => inp.classList.remove('wackel'), 500);
+    if (st.versuch >= 2) return falsch();
+    const nah = Math.abs(x - q.antwort) <= Math.abs(q.antwort) * 0.06;
+    fb.className = 'fb no'; fb.textContent = nah ? 'Fast! Prüfe Rechenweg und Rundung. Du hast noch einen Versuch (dann nur 50 Punkte).' : 'Nicht ganz. Du hast noch einen Versuch (dann nur 50 Punkte). Ein Tipp hilft.';
+    inp.select();
+  }
+  function pruefenAuswahl(i, btn) {
+    const q = st.q, fb = document.getElementById('fb');
+    if (i === q.richtig) { btn.classList.add('ok'); return richtig(); }
+    st.versuch++; btn.classList.add('no'); btn.disabled = true;
+    if (st.versuch >= 2) return falsch();
+    fb.className = 'fb no'; fb.textContent = 'Leider falsch. Du hast noch einen Versuch (dann nur 50 Punkte).';
+  }
+  function sperre() {
+    stopTimer();
+    document.querySelectorAll('.opt').forEach((b) => { b.disabled = true; if (parseInt(b.dataset.i, 10) === st.q.richtig) b.classList.add('ok'); });
+    const i = document.getElementById('ant'); if (i) i.disabled = true;
+    const p = document.getElementById('pruef'); if (p) p.disabled = true;
+    document.getElementById('tipp').disabled = true;
+  }
+  function weiterButton() { return '<button id="weiter" class="pri gross">' + ((st.qi + 1 >= G.levels[st.li].fragen.length) ? 'Level abschließen' : 'Nächste Frage') + '</button>'; }
+  function richtig() {
+    if (st.q.erledigt) return; st.q.erledigt = true;
+    sperre();
+    const q = st.q, erst = st.versuch === 0;
+    const basis = erst ? 100 : 50, bonus = 0, abzug = st.tipp ? 30 : 0, m = erst ? mult(st.streak) : 1;
+    const pts = Math.max(10, Math.round((basis + bonus - abzug) * m));
+    st.score += pts; st.done++;
+    if (erst) { st.streak++; st.best = Math.max(st.best, st.streak); st.richtigLevel++; } else { st.streak = 0; st.fehlLevel++; }
+    st.log.push({ topic: q.topic, erst, ok: true });
+    const fb = document.getElementById('fb'); fb.className = 'fb ok';
+    fb.innerHTML = (erst ? '✅ Richtig!' : '✅ Richtig im 2. Versuch.') + ' <b>+' + pts + ' Punkte</b><span class="det"> (Basis ' + basis + (bonus ? ', Zeit +' + bonus : '') + (abzug ? ', Tipp −30' : '') + (m > 1 ? ', Serie ×' + H.z(m, 1) : '') + ')</span>';
+    document.getElementById('ergebnis').innerHTML = '<details><summary>' + (q.typ === 'zahl' ? 'Rechenweg ansehen' : 'Erklärung ansehen') + '</summary><div class="loes">' + q.loesung + '</div></details>' + weiterButton();
+    document.getElementById('weiter').onclick = weiter; document.getElementById('weiter').focus();
+  }
+  function falsch(zeit) {
+    if (st.q.erledigt) return; st.q.erledigt = true;
+    sperre();
+    const q = st.q; st.streak = 0; st.done++; st.fehlLevel++;
+    st.log.push({ topic: q.topic, erst: false, ok: false });
+    const fb = document.getElementById('fb'); fb.className = 'fb no'; fb.innerHTML = (zeit === true ? '⏱ Die Zeit ist abgelaufen.' : '❌ Leider nicht gelöst.') + ' <b>+0 Punkte</b>. Sieh dir die Lösung an:';
+    document.getElementById('ergebnis').innerHTML = '<div class="loes offen">' + q.loesung + '</div>' + weiterButton();
+    document.getElementById('weiter').onclick = weiter;
+  }
+  function weiter() {
+    st.qi++;
+    if (st.qi >= G.levels[st.li].fragen.length) return screenLevelEnde();
+    screenFrage();
+  }
+
+  /* ---------- Level-Ende ---------- */
+  function screenLevelEnde() {
+    stopTimer();
+    const lv = G.levels[st.li], n = lv.fragen.length, bonus = st.fehlLevel === 0 ? 100 : 0;
+    st.score += bonus;
+    const last = st.li + 1 >= G.levels.length;
+    ui(kopf().replace('Frage ' + (st.done + 1), 'Frage ' + st.done) + '<main class="center"><div class="card levelcard"><div class="lvnr">Geschafft</div><h1>' + esc(lv.titel) + '</h1>'
+      + '<p class="gross">' + st.richtigLevel + ' von ' + n + ' Fragen im ersten Versuch richtig</p>'
+      + (bonus ? '<p class="bonus">🏅 Fehlerfreies Level: <b>+100 Bonus</b></p>' : '<p class="note">Kein Fehlerfrei-Bonus in diesem Level. Im nächsten klappt es!</p>')
+      + '<p>Punktestand: <b>' + st.score + '</b></p><button id="go" class="pri gross">' + (last ? 'Zum Ergebnis' : 'Nächstes Level') + '</button></div></main>');
+    document.getElementById('go').onclick = () => { if (last) screenEnde(); else { st.li++; screenLevel(); } };
+  }
+
+  /* ---------- Ende ---------- */
+  function screenEnde() {
+    stopTimer();
+    const r = rangVon(st.score), dauer = Math.round((Date.now() - st.t0) / 60000), erstQuote = Math.round(100 * st.log.filter((l) => l.erst).length / st.log.length);
+    const th = {}; st.log.forEach((l) => { th[l.topic] = th[l.topic] || { n: 0, e: 0 }; th[l.topic].n++; if (l.erst) th[l.topic].e++; });
+    const bars = Object.keys(th).map((k) => { const p = Math.round(100 * th[k].e / th[k].n); return '<div class="tb"><div class="tn">' + esc(k) + '</div><div class="bal"><i class="' + (p >= 70 ? 'g' : p >= 40 ? 'y' : 'r') + '" style="width:' + p + '%"></i></div><div class="tp">' + th[k].e + '/' + th[k].n + '</div></div>'; }).join('');
+    const schwach = Object.keys(th).filter((k) => th[k].e / th[k].n < 0.7);
+    ui('<header><div class="bar"><div class="titel">' + esc(G.titel) + '</div></div></header><main><div class="card ende"><div class="medal">' + r[1] + '</div><div class="rang">' + r[2] + '</div>'
+      + '<div class="gross-pkt">' + st.score + ' Punkte</div><p class="note">' + dauer + ' min gespielt · ' + erstQuote + ' % im ersten Versuch richtig · längste Serie 🔥 ' + st.best + '</p>'
+      + '<h2>Deine Themen</h2>' + bars + '<p class="note">' + (schwach.length ? 'Zum Wiederholen: <b>' + schwach.map(esc).join(', ') + '</b>' : 'Alle Themen sicher. Stark!') + '</p>'
+      + '<button id="again" class="sek gross">🔁 Noch einmal spielen</button></div></main>');
+    document.getElementById('again').onclick = screenStart;
+  }
+
+  screenStart();
+})();
+
+</script>
+</body>
+</html>
