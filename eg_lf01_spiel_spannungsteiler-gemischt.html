@@ -54,6 +54,7 @@ sub{font-size:.75em}
 .uhr{float:right;font-size:17px;font-weight:bold;color:var(--muted);background:#f2f5fa;border-radius:14px;padding:2px 12px}.uhr.knapp{color:#fff;background:var(--no)}
 
 </style>
+<meta name="version" content="13.12.2026, 23:45 Uhr">
 </head>
 <body>
 <div id="app"></div>
@@ -858,7 +859,7 @@ sub{font-size:.75em}
       + '<li>Jede Frage bringt <b>100 Punkte</b>. Die Zeit spielt keine Rolle: Hauptsache richtig!</li>'
       + '<li>Jede richtige Antwort im ersten Versuch baut deine <b>Serie 🔥</b> auf: bis zu <b>×1,5</b> Punkte.</li>'
       + '<li>Du hast <b>2 Versuche</b> (2. Versuch: nur 50 Punkte). Ein <b>Tipp</b> kostet 30 Punkte.</li>'
-      + '<li>Für jede Frage gibt es eine <b>großzügige Zeitgrenze</b> (je nach Rechenschritten 1½ bis 6 Minuten). Läuft sie ab, gibt es 0 Punkte.</li>'
+      + '<li>Für jede Frage gibt es eine <b>großzügige Zeitgrenze</b> (je nach Rechenschritten 2¼ bis 9 Minuten). Läuft sie ab, gibt es 0 Punkte.</li>'
       + '<li>Erlaubt: <b>Taschenrechner und Formelsammlung</b>. Bei jedem Level ohne Fehler gibt es <b>+100 Bonus</b>.</li>'
       + '<li>Die Lösungswege zu allen Fragen stehen im Lösungsheft (PDF). Die Nummer oben an jeder Frage passt dazu.</li></ul>'
       + '<button id="los" class="pri gross">Spiel starten</button></div></main>');
@@ -890,7 +891,7 @@ sub{font-size:.75em}
       + '<div class="uhr" id="uhr"></div>'
       + (q.svg ? '<div class="bild">' + q.svg + '</div>' : '') + '<p class="frage">' + q.text + '</p>' + eing
       + '<div id="fb" class="fb"></div><div class="aktion"><button id="tipp" class="sek">💡 Tipp (−30 P.)</button></div><div id="tippbox"></div><div id="ergebnis"></div></div></main>');
-    const limit = Math.min(360, Math.max(90, Math.round(q.soll * 3 / 30) * 30)), uhr = document.getElementById('uhr');
+    const limit = Math.min(540, Math.max(135, Math.round(q.soll * 4.5 / 15) * 15)), uhr = document.getElementById('uhr');
     const tick = () => { const rest = Math.max(0, limit - Math.floor((Date.now() - st.tStart) / 1000));
       uhr.textContent = '⏱ ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0'); uhr.classList.toggle('knapp', rest <= 30);
       if (rest <= 0) { stopTimer(); falsch(true); } };
@@ -899,7 +900,7 @@ sub{font-size:.75em}
     if (q.typ === 'zahl') {
       const inp = document.getElementById('ant'); inp.focus();
       const pr = () => pruefenZahl(inp.value);
-      document.getElementById('pruef').onclick = pr; inp.onkeydown = (e) => { if (e.key === 'Enter') pr(); };
+      document.getElementById('pruef').onclick = pr; inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) pr(); } };
     } else {
       document.querySelectorAll('.opt').forEach((b) => { b.onclick = () => pruefenAuswahl(parseInt(b.dataset.i, 10), b); });
     }
@@ -925,7 +926,7 @@ sub{font-size:.75em}
     fb.className = 'fb no'; fb.textContent = 'Leider falsch. Du hast noch einen Versuch (dann nur 50 Punkte).';
   }
   function sperre() {
-    stopTimer();
+    stopTimer(); st.tFertig = Date.now();
     document.querySelectorAll('.opt').forEach((b) => { b.disabled = true; if (parseInt(b.dataset.i, 10) === st.q.richtig) b.classList.add('ok'); });
     const i = document.getElementById('ant'); if (i) i.disabled = true;
     const p = document.getElementById('pruef'); if (p) p.disabled = true;
@@ -944,7 +945,7 @@ sub{font-size:.75em}
     const fb = document.getElementById('fb'); fb.className = 'fb ok';
     fb.innerHTML = (erst ? '✅ Richtig!' : '✅ Richtig im 2. Versuch.') + ' <b>+' + pts + ' Punkte</b><span class="det"> (Basis ' + basis + (bonus ? ', Zeit +' + bonus : '') + (abzug ? ', Tipp −30' : '') + (m > 1 ? ', Serie ×' + H.z(m, 1) : '') + ')</span>';
     document.getElementById('ergebnis').innerHTML = '<details><summary>' + (q.typ === 'zahl' ? 'Rechenweg ansehen' : 'Erklärung ansehen') + '</summary><div class="loes">' + q.loesung + '</div></details>' + weiterButton();
-    document.getElementById('weiter').onclick = weiter; document.getElementById('weiter').focus();
+    document.getElementById('weiter').onclick = weiter;
   }
   function falsch(zeit) {
     if (st.q.erledigt) return; st.q.erledigt = true;
@@ -956,6 +957,7 @@ sub{font-size:.75em}
     document.getElementById('weiter').onclick = weiter;
   }
   function weiter() {
+    if (Date.now() - (st.tFertig || 0) < 600) return;
     st.qi++;
     if (st.qi >= G.levels[st.li].fragen.length) return screenLevelEnde();
     screenFrage();
@@ -992,5 +994,6 @@ sub{font-size:.75em}
 })();
 
 </script>
+<div id="versionsstempel" style="position:fixed;right:6px;bottom:4px;font:11px/1.2 system-ui,sans-serif;color:#8a94a6;background:rgba(255,255,255,.7);padding:1px 5px;border-radius:4px;z-index:9999;pointer-events:none">Stand: 13.12.2026, 23:45 Uhr</div>
 </body>
 </html>
