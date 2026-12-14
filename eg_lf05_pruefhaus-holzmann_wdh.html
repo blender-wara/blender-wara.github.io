@@ -52,7 +52,7 @@ button:disabled{opacity:.4}
 .lpanel .v{color:#444}
 .schloss{font-size:13px}
 @media (max-width:700px){header h1{font-size:15px}button{padding:7px 10px;font-size:14px}}
-</style><meta name="version" content="Blender, erstellt mit Claude, am 14.12.2026, 22:40 Uhr"></head>
+</style><meta name="version" content="Blender, erstellt mit Claude, am 14.12.2026, 22:45 Uhr"></head>
 <body>
 <header><h1>Prüfauftrag Holzmann</h1><div class="crumb" id="crumb"></div>
 <button id="btnZurueck" onclick="zurueck()">◀ Zurück</button>
@@ -81,6 +81,9 @@ function R(x,y,w,h,f="#fff",s="#888",opt=""){return `<rect x="${x}" y="${y}" wid
 function L(pts,col="#000",w=4,opt=""){return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${opt}/>`;}
 function GY(pts,w=5){return L(pts,"#2e9e44",w)+L(pts,"#f2d500",w,`stroke-dasharray="7 7"`);}
 function lupeIcon(x,y){return `<g class="lupe" transform="translate(${x},${y})"><circle r="13" fill="#1F4E79" opacity=".88"/><circle cx="-2" cy="-2" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><line x1="2" y1="2" x2="7" y2="7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`;}
+function hinweis(text,x,y,w,h,ix,iy){
+  return `<g class="hs" data-hinweis="${text}"><rect class="hsrahmen" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${lupeIcon(ix,iy)}</g>`;
+}
 function hs(go,x,y,w,h,inner,ix,iy){
   ix = ix===undefined? x+w-6 : ix; iy = iy===undefined? y+6 : iy;
   return `<g class="hs" data-go="${go}">${inner||""}<rect class="hsrahmen" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>${lupeIcon(ix,iy)}</g>`;
@@ -207,6 +210,9 @@ scr("s_tech",{t:"Technikraum",p:"haus",b:1,svg:"0 0 1000 620",draw(){
   s+=GY("720,412 720,380 760,380",4)+GY("750,412 750,395 830,395",4);
   s+=hs("d_hes",640,395,150,40,R(650,405,130,16,"#c87533","#7a4518"),786,392)+T(630,455,"Haupterdungsschiene",12);
   s+=hs("d_gas",872,290,116,100,"",984,296);
+  s+=hinweis("Wasserleitung: Kupferrohr (Metall)",752,70,42,80,773,110);
+  s+=hinweis("Heizungsleitung: Stahlrohr (Metall)",822,70,38,80,841,110);
+  s+=hinweis("Gasleitung: Stahlrohr (Metall)",912,70,40,80,932,110);
   return s;}});
 
 scr("d_hak",{t:"Hausanschlusskasten",p:"s_tech",b:1,svg:"0 0 960 720",draw(){
@@ -421,6 +427,7 @@ function render(){
 }
 document.getElementById("view").addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){go(g.dataset.go);return;}
+  const hw=e.target.closest("[data-hinweis]"); if(hw){modal(`<h3 style="margin-top:0;color:#1F4E79">Hinweis</h3><p style="font-size:18px">${hw.dataset.hinweis}</p>`);return;}
   const d=e.target.closest("[data-lupe]"); if(d){lupe(d.dataset.lupe);}
 });
 
@@ -636,5 +643,5 @@ function hutschiene(x,y,w){const yy=y+H/2-14;let s=R(x,yy,w,28,"#c3c8cd","#8a919
 
 render();
 </script>
-<div id="versionsstempel" style="position:fixed;top:3px;right:6px;font:10px/1.2 system-ui,sans-serif;color:#9aa3b0;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;z-index:9999;pointer-events:none">Blender, erstellt mit Claude, am 14.12.2026, 22:40 Uhr</div>
+<div id="versionsstempel" style="position:fixed;top:3px;right:6px;font:10px/1.2 system-ui,sans-serif;color:#9aa3b0;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;z-index:9999;pointer-events:none">Blender, erstellt mit Claude, am 14.12.2026, 22:45 Uhr</div>
 </body></html>
