@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfauftrag Schreinerei Holzmann</title>
+<style>*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,"Segoe UI",Arial,sans-serif;background:#eef1f5;color:#1d2733;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:20;background:#1F4E79;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 8px 0 0;font-weight:600}
+.crumb{flex:1;font-size:14px;opacity:.9;min-width:150px}
+.crumb span{cursor:pointer;text-decoration:underline}
+.crumb b{text-decoration:none}
+button{font:inherit;font-size:15px;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#fff;color:#1F4E79;font-weight:600}
+button.sek{background:#d6e4f2}
+button.rot{background:#C00000;color:#fff}
+button:disabled{opacity:.4}
+#view{max-width:1250px;margin:10px auto;padding:0 8px}
+#view svg.szene{width:100%;height:auto;max-height:calc(100vh - 120px);display:block;margin:auto;background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.hs{cursor:pointer}
+.hs:hover>.hsrahmen,.dev:hover>.hsrahmen{stroke:#ff9900;stroke-width:4}
+.hsrahmen{fill:transparent;stroke:transparent;stroke-width:3}
+.lupe{pointer-events:none}
+.dev{cursor:zoom-in}
+.hinweis{text-align:center;font-size:14px;color:#556;margin:6px 0}
+.karte{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.15);padding:18px 22px;margin:0 auto 14px;max-width:900px;line-height:1.5}
+.karte h2{margin:0 0 8px;color:#1F4E79;font-size:21px}
+.karte h3{color:#1F4E79;margin:14px 0 6px}
+.start{max-width:820px}
+.start ul{padding-left:20px}
+.schild{background:linear-gradient(135deg,#d9dde2,#f4f5f7 45%,#c9ced4);border:2px solid #8b929b;border-radius:8px;padding:14px 18px;font-family:"Courier New",monospace;max-width:520px;margin:10px auto;box-shadow:inset 0 0 0 4px #e9ecef}
+.schild h4{margin:0 0 8px;font-family:Arial,sans-serif;font-size:17px;text-align:center}
+.schild table{width:100%;border-collapse:collapse;font-size:16px}
+.schild td{padding:3px 6px;border-bottom:1px dotted #8b929b}
+.notiz{background:#fff7a8;max-width:520px;margin:14px auto;padding:20px 24px;box-shadow:2px 3px 8px rgba(0,0,0,.25);transform:rotate(-1.2deg);font-family:"Comic Sans MS","Bradley Hand",cursive;font-size:19px;line-height:1.45}
+.protokoll{background:#fff;max-width:960px;margin:0 auto;padding:22px 26px;box-shadow:0 1px 6px rgba(0,0,0,.2);border-top:8px solid #1F4E79}
+.protokoll h2{margin:0;font-size:20px}
+.protokoll .kopf{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:14px;margin:8px 0 12px;color:#334}
+.protokoll table{width:100%;border-collapse:collapse;font-size:15px}
+.protokoll th,.protokoll td{border:1px solid #9aa7b4;padding:6px 7px;text-align:center}
+.protokoll th{background:#e3ecf5}
+.protokoll td.l{text-align:left}
+.protokoll .unter{margin-top:14px;font-size:14px;color:#334}
+#modal{position:fixed;inset:0;background:rgba(10,20,30,.6);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+#modal .box{background:#fff;border-radius:12px;padding:16px;max-width:96vw;max-height:94vh;overflow:auto;position:relative;min-width:300px}
+#modal .box svg{display:block;margin:auto;max-height:78vh;max-width:90vw}
+#modal .zu{position:absolute;right:10px;top:10px}
+#modal input{font-size:20px;padding:8px;width:220px;text-transform:uppercase;border:2px solid #1F4E79;border-radius:8px}
+#loes{max-width:1250px;margin:0 auto 20px;padding:0 8px}
+.lpanel{background:#fff;border-left:8px solid #C00000;border-radius:8px;padding:10px 16px;box-shadow:0 1px 6px rgba(0,0,0,.15);font-size:15px}
+.lpanel h3{margin:4px 0 6px;color:#C00000;font-size:16px}
+.lpanel li{margin-bottom:6px}
+.lpanel .ok{color:#1d7a2e}
+.lpanel .v{color:#444}
+.schloss{font-size:13px}
+@media (max-width:700px){header h1{font-size:15px}button{padding:7px 10px;font-size:14px}}
+</style><meta name="version" content="Blender, erstellt mit Claude, am 14.12.2026, 21:45 Uhr"></head>
+<body>
+<header><h1>Prüfauftrag Holzmann</h1><div class="crumb" id="crumb"></div>
+<button id="btnZurueck" onclick="zurueck()">◀ Zurück</button>
+<button class="sek" onclick="go('start')">Auftrag</button>
+<button class="sek" onclick="codeDialog()">Code</button>
+<button class="rot" id="btnLoes" onclick="toggleLoes()" style="display:none">Lösung zeigen</button>
+</header>
+<main id="view"></main>
+<div id="loes"></div>
+<div id="modal"></div>
+<script>const DATA_B64="eyJtIjogW3siYiI6IDEsICJzY3IiOiBbImRfaGFrIiwgImRfaGVzIiwgInNfdGVjaCJdLCAib3J0IjogIkhhdXNhbnNjaGx1c3NrYXN0ZW4iLCAibSI6ICJEZXIgUEVOIHdpcmQgaW0gSEFLIGluIFBFIHVuZCBOIGF1ZmdldGVpbHQsIGRpZSBQRS1TY2hpZW5lIGlzdCBhYmVyIG5pY2h0IG1pdCBkZXIgSGF1cHRlcmR1bmdzc2NoaWVuZSB2ZXJidW5kZW4uIERlciBBdWZ0ZWlsdW5nc3B1bmt0IGlzdCBuaWNodCBnZWVyZGV0LiIsICJ2IjogIkxlaXR1bmcgdm9uIGRlciBQRS1TY2hpZW5lIGRlcyBIQUsgenVyIEhhdXB0ZXJkdW5nc3NjaGllbmUgdmVybGVnZW4gKFRCQiBTLiAxODYpLiJ9LCB7ImIiOiAxLCAic2NyIjogWyJkX2hlcyIsICJzX3RlY2giXSwgIm9ydCI6ICJIYXVwdGVyZHVuZ3NzY2hpZW5lLCBHYXNsZWl0dW5nIiwgIm0iOiAiRGllIEdhc2xlaXR1bmcgaXN0IG5pY2h0IGFuIGRpZSBIYXVwdGVyZHVuZ3NzY2hpZW5lIGFuZ2VzY2hsb3NzZW4uIERlciBTY2h1dHpwb3RlbnppYWxhdXNnbGVpY2ggZmVobHQuIiwgInYiOiAiU2NodXR6cG90ZW56aWFsYXVzZ2xlaWNoc2xlaXRlciBtaXQgRXJkdW5nc3NjaGVsbGUgYW4gZGllIEdhc2xlaXR1bmcgYW5zY2hsaWXDn2VuIChUQkIgUy4gMTg1KS4ifSwgeyJiIjogMSwgInNjciI6IFsiZF96cyIsICJkX2RhY2giXSwgIm9ydCI6ICJaw6RobGVyc2NocmFuaywgU1BEIGltIE5BUiIsICJtIjogIkRhcyBIYXVzIGhhdCBlaW5lbiDDpHXDn2VyZW4gQmxpdHpzY2h1dHosIGVpbmdlYmF1dCBpc3QgYWJlciBudXIgZWluIFNQRCBUeXAgMi4gRGllIFN0YXR1c2FuemVpZ2UgaXN0IHJvdDogRGVyIFNQRCBpc3QgZGVmZWt0LiIsICJ2IjogIktvbWJpYWJsZWl0ZXIgVHlwIDErMiBpbSBuZXR6c2VpdGlnZW4gQW5zY2hsdXNzcmF1bSBlaW5iYXVlbiAoVEJCIFMuIDMzNSkuIn0sIHsiYiI6IDEsICJzY3IiOiBbImRfenMiXSwgIm9ydCI6ICJaw6RobGVyc2NocmFuaywgTmVvemVkIDYzIEEgaW0gQUFSIiwgIm0iOiAiRGllIEFiZ2FuZ3NzaWNoZXJ1bmdlbiA2MyBBIHNpdHplbiBoaW50ZXIgZGVtIFNILVNjaGFsdGVyIDYzIEEuIEdsZWljaGVyIEJlbWVzc3VuZ3NzdHJvbTogRXMgaXN0IG5pY2h0IHNpY2hlciwgd2VyIHp1ZXJzdCBhdXNsw7ZzdCAobmljaHQgc2VsZWt0aXYpLiBTaWUgc2luZCDDvGJlcmZsw7xzc2lnLCB3ZWlsIGRpZSBBYmdhbmdzbGVpdHVuZ2VuIDUgw5cgMTYgbW3CsiB3aWUgZGllIEhhdXB0bGVpdHVuZyBzY2hvbiB2b20gU0gtU2NoYWx0ZXIgZ2VzY2jDvHR6dCBzaW5kLiIsICJ2IjogIlNpY2hlcnVuZ2VuIGF1c2JhdWVuIHVuZCBkdXJjaCBLbGVtbWVuIGVyc2V0emVuLiBXZW5uIGVpbmUgQWJnYW5nc3NpY2hlcnVuZyBuw7Z0aWcgaXN0LCBkZXV0bGljaCBrbGVpbmVyIHfDpGhsZW4gKFNpY2hlcnVuZ2VuIHVudGVyZWluYW5kZXIgbWluZC4gMSw2IDogMSwgVEJCIFMuIDI2MCkuIn0sIHsiYiI6IDEsICJzY3IiOiBbImRfenMiLCAiZF9zYWVnZSIsICJkX25vdGl6X3dlcmsiLCAic193ZXJrIl0sICJvcnQiOiAiS3JlaXNzw6RnZSwgLUYxMCBCMTYgaW0gWsOkaGxlcnNjaHJhbmsiLCAibSI6ICJBbmxhdWZzdHJvbSBJX0EgPSA2IMK3IDE1IEEgPSA5MCBBLiBEZXIgQjE2IGzDtnN0IHNww6R0ZXN0ZW5zIGJlaSA1IMK3IDE2IEEgPSA4MCBBIGF1cy4gRXIgbMO2c3QgZGVzaGFsYiBiZWltIEVpbnNjaGFsdGVuIGRlciBTw6RnZSBhdXMuIiwgInYiOiAiTFMtU2NoYWx0ZXIgbWl0IENoYXJha3RlcmlzdGlrIEMsIHouIEIuIEMyMCAoaMOkbHQgYmlzIDUgwrcgMjAgQSA9IDEwMCBBID4gOTAgQSksIG9kZXIgRDE2LiBMZWl0dW5nIChJX04g4omkIElfWikgdW5kIFNjaGxlaWZlbmltcGVkYW56IGbDvHIgZGVuIG5ldWVuIExTLVNjaGFsdGVyIHByw7xmZW4gKFRCQiBTLiAyMTEsIDI1OCkuIn0sIHsiYiI6IDEsICJzY3IiOiBbImRfenMiLCAic193ZXJrIl0sICJvcnQiOiAiV2Vya3N0YXR0LCBWZXJ0ZWlsZXJmZWxkIiwgIm0iOiAiSW4gZGVyIFdlcmtzdGF0dCAoSG9semJlYXJiZWl0dW5nLCBIb2x6c3RhdWIpIGdpYnQgZXMga2VpbmUgQnJhbmRzY2h1dHpzY2hhbHRlci4iLCAidiI6ICJBRkREIGFtIEFuZmFuZyBkZXIgRW5kc3Ryb21rcmVpc2UgZGVyIFdlcmtzdGF0dCBlaW5iYXVlbiwgZW1wZm9obGVuIGluIEJldHJpZWJlbiBkZXIgSG9semJlYXJiZWl0dW5nIChWREUgMDEwMC00MjAsIFRCQiBTLiAzNTEpLiJ9LCB7ImIiOiAyLCAic2NyIjogWyJkX3V2X2RnIl0sICJvcnQiOiAiVW50ZXJ2ZXJ0ZWlsdW5nLCAtRjEsIC1GMiwgLUY0IiwgIm0iOiAiQWx0ZSBMUy1TY2hhbHRlciBtaXQgU2NoYWx0dmVybcO2Z2VuIDMwMDAgQSB1bmQgRW5lcmdpZWJlZ3Jlbnp1bmdza2xhc3NlIDIuIiwgInYiOiAiR2VnZW4gTFMtU2NoYWx0ZXIgbWl0IDYwMDAgQSB1bmQgRW5lcmdpZWJlZ3Jlbnp1bmdza2xhc3NlIDMgdGF1c2NoZW4gKFZERS1BUi1OIDQxMDA7IEF1ZmRydWNrIFRCQiBTLiAyMTEpLiJ9LCB7ImIiOiAyLCAic2NyIjogWyJkX3V2X2RnIl0sICJvcnQiOiAiVW50ZXJ2ZXJ0ZWlsdW5nLCAtRjUgU2NobWVsenNpY2hlcnVuZyAyNSBBIiwgIm0iOiAiMjUgQSBpc3QgZsO8ciBkaWUgTGVpdHVuZyBOWU0tSiAzIMOXIDEsNSBtbcKyIHp1IGdyb8OfLiBEaWUgTGVpdHVuZyBpc3QgbmljaHQgdm9yIMOcYmVybGFzdCBnZXNjaMO8dHp0IChJX04g4omkIElfWiBuaWNodCBlcmbDvGxsdCkuIiwgInYiOiAiTFMtU2NoYWx0ZXIgQjEwIG9kZXIgQjEzIHBhc3NlbmQgenUgMSw1IG1twrIgZWluc2V0emVuIChUQkIgUy4gMjExKS4ifSwgeyJiIjogMiwgInNjciI6IFsiZF9wcm90X2RnIl0sICJvcnQiOiAiTWVzc3Byb3Rva29sbCwgLUYyIEIxNiIsICJtIjogIlpfU20gPSAyLDMxIM6pIGlzdCBncsO2w59lciBhbHMgWl9TbSxtYXggPSAyLzMgwrcgMjMwIFYgLyA4MCBBID0gMSw5MTcgzqkuIERpZSBBYnNjaGFsdHVuZyBpbm5lcmhhbGIgdm9uIDAsNCBzIGlzdCBuaWNodCBzaWNoZXIuIiwgInYiOiAiVXJzYWNoZSBzdWNoZW4gKEtsZW1tc3RlbGxlbiwgTGVpdHVuZ3Nsw6RuZ2UpLCBncsO2w59lcmVuIFF1ZXJzY2huaXR0IHZlcmxlZ2VuIG9kZXIgUkNEIGVpbnNldHplbiAoVEJCIFMuIDI1OCkuIn0sIHsiYiI6IDIsICJzY3IiOiBbImRfcHJvdF9kZyJdLCAib3J0IjogIk1lc3Nwcm90b2tvbGwsIC1GMyBDMTYgS8O8Y2hlIiwgIm0iOiAiWl9TbSA9IDEsMTIgzqkgaXN0IGdyw7bDn2VyIGFscyBaX1NtLG1heCA9IDIvMyDCtyAyMzAgViAvIDE2MCBBID0gMCw5NTggzqkuIiwgInYiOiAiQjE2IGVpbnNldHplbiAoR3Jlbnp3ZXJ0IDEsOTE3IM6pIGlzdCBlaW5nZWhhbHRlbikgb2RlciBSQ0QgZWluc2V0emVuLiBDaGFyYWt0ZXJpc3RpayBDIGlzdCBmw7xyIFN0ZWNrZG9zZW4gbmljaHQgbsO2dGlnIChUQkIgUy4gMjExLCAyNTgpLiJ9LCB7ImIiOiAyLCAic2NyIjogWyJkX3N0ZWNrZG9zZV9kZyIsICJkX3V2X2RnIl0sICJvcnQiOiAiU3RlY2tkb3NlIFdvaG56aW1tZXIiLCAibSI6ICJLbGFzc2lzY2hlIE51bGx1bmc6IHp3ZWlhZHJpZ2UgTGVpdHVuZyAxLDUgbW3CsiwgQnLDvGNrZSB2b20gTiB6dW0gU2NodXR6a29udGFrdC4gRXJsYXVidCBpc3QgZGFzIG51ciBhYiAxMCBtbcKyIEN1LiBCZWkgZWluZXIgVW50ZXJicmVjaHVuZyBsaWVndCBhbSBHZWjDpHVzZSBkZXIgR2Vyw6R0ZSBTcGFubnVuZy4iLCAidiI6ICJOZXVlIGRyZWlhZHJpZ2UgTGVpdHVuZyAoTCwgTiwgUEUpIHZlcmxlZ2VuLCBCcsO8Y2tlIGVudGZlcm5lbiAoVEJCIFMuIDE4MCkuIn0sIHsiYiI6IDIsICJzY3IiOiBbImRfdXZfZGciXSwgIm9ydCI6ICJVbnRlcnZlcnRlaWx1bmcsIFN0ZWNrZG9zZW5rcmVpc2UiLCAibSI6ICJEaWUgU3RlY2tkb3NlbmtyZWlzZSBoYWJlbiBrZWluZW4gUkNEICh6dXPDpHR6bGljaGVyIFNjaHV0eiAzMCBtQSBmZWhsdCkuIiwgInYiOiAiTmFjaCBCZXNlaXRpZ3VuZyBkZXIgTnVsbHVuZyBSQ0QgMzAgbUEgVHlwIEEgZWluYmF1ZW4uIE1pdCBOdWxsdW5nIChQRU4pIGZ1bmt0aW9uaWVydCBlaW4gUkNEIG5pY2h0IChUQkIgUy4gMjU2LCAyNTgpLiJ9LCB7ImIiOiAzLCAic2NyIjogWyJkX3V2X29nIiwgImRfcGMiLCAiZF9ub3Rpel9vZyJdLCAib3J0IjogIlVudGVydmVydGVpbHVuZyBCw7xybywgLVExIiwgIm0iOiAiQWxsZSA4IFBDcyB1bmQgZGVyIFNlcnZlciBow6RuZ2VuIGFuIGVpbmVtIFJDRCAzMCBtQS4gQWJsZWl0c3Ryw7ZtZSA5IMK3IDMsNSBtQSA9IDMxLDUgbUEsIGVybGF1YnQgc2luZCAwLDMgwrcgMzAgbUEgPSA5IG1BLiBEZXIgUkNEIGzDtnN0IGJlaW0gRWluc2NoYWx0ZW4gYXVzLiIsICJ2IjogIkF1ZiBtZWhyZXJlIFJDRHMgYnp3LiBSQ0JPcyBhdWZ0ZWlsZW4sIGjDtmNoc3RlbnMgMiBHZXLDpHRlIG1pdCAzLDUgbUEgamUgUkNEIDMwIG1BIChUQkIgUy4gMjU3KS4ifSwgeyJiIjogMywgInNjciI6IFsiZF91dl9vZyIsICJkX3NlcnZlciIsICJkX25vdGl6X29nIl0sICJvcnQiOiAiU2VydmVyIiwgIm0iOiAiRGVyIFNlcnZlciBow6RuZ3QgYW0gc2VsYmVuIFJDRCB3aWUgZGllIFBDcy4gRWluIEZlaGxlciBvZGVyIGRpZSBBYmxlaXRzdHLDtm1lIGRlciBQQ3Mgc2NoYWx0ZW4gYXVjaCBkZW4gU2VydmVyIGFiIChrZWluZSBTZWxla3Rpdml0w6R0KS4iLCAidiI6ICJFaWdlbmVyIFN0cm9ta3JlaXMgbWl0IFJDQk8gZsO8ciBkZW4gU2VydmVyIChUQkIgUy4gMjYwKS4ifSwgeyJiIjogMywgInNjciI6IFsiZF91dl9vZyJdLCAib3J0IjogIlVudGVydmVydGVpbHVuZyBCw7xybywgLVExIFR5cCBBQyIsICJtIjogIkRlciBSQ0QgaXN0IFR5cCBBQyAobnVyIFdlbGxlbnN5bWJvbCkuIEVyIGVyZmFzc3QgbnVyIHNpbnVzZsO2cm1pZ2UgRmVobGVyc3Ryw7ZtZS4gUEMtTmV0enRlaWxlIGvDtm5uZW4gcHVsc2llcmVuZGUgR2xlaWNoZmVobGVyc3Ryw7ZtZSBlcnpldWdlbi4iLCAidiI6ICJSQ0QgYnp3LiBSQ0JPIFR5cCBBIGVpbnNldHplbiwgYmVpIEJlZGFyZiBUeXAgRiBvZGVyIEIgKFRCQiBTLiAyNjApLiJ9LCB7ImIiOiAzLCAic2NyIjogWyJkX3NlcnZlciJdLCAib3J0IjogIlNlcnZlciwgU3RlY2tkb3NlbmxlaXN0ZSIsICJtIjogIkFtIHRldXJlbiBTZXJ2ZXIgZ2lidCBlcyBrZWluZW4gw5xiZXJzcGFubnVuZ3NzY2h1dHogKEZlaW5zY2h1dHogZmVobHQpLiIsICJ2IjogIlNQRCBUeXAgMyAoU3RlY2tkb3NlIG9kZXIgWndpc2NoZW5zdGVja2VyKSBhbSBTZXJ2ZXIsIHp1c2FtbWVuIG1pdCBUeXAgMSsyIGltIFrDpGhsZXJzY2hyYW5rIChUQkIgUy4gMzM1KS4ifSwgeyJiIjogMywgInNjciI6IFsiZF91dl9vZyIsICJzX2J1ZXJvIl0sICJvcnQiOiAiVW50ZXJ2ZXJ0ZWlsdW5nIELDvHJvLCBIb2x6YW5iYXUiLCAibSI6ICJEYXMgQsO8cm8gbGllZ3QgaW0gSG9semFuYmF1LCBlcyBnaWJ0IGFiZXIga2VpbmUgQnJhbmRzY2h1dHpzY2hhbHRlci4iLCAidiI6ICJBRkREIGFtIEFuZmFuZyBkZXIgRW5kc3Ryb21rcmVpc2UgZWluYmF1ZW4sIGVtcGZvaGxlbiBpbiBIb2x6aMOkdXNlcm4gKFZERSAwMTAwLTQyMCwgVEJCIFMuIDM1MSkuIn0sIHsiYiI6IDMsICJzY3IiOiBbImRfdGVycmFzc2UiXSwgIm9ydCI6ICJEYWNodGVycmFzc2UsIFN0ZWNrZG9zZSIsICJtIjogIkRpZSBTdGVja2Rvc2UgaW0gRnJlaWVuIGhhdCBudXIgSVAyMCwgYWxzbyBrZWluZW4gU2NodXR6IGdlZ2VuIFdhc3Nlci4iLCAidiI6ICJTdGVja2Rvc2UgbWl0IG1pbmRlc3RlbnMgSVA0NCAoSVBYNCwgU3ByaXR6d2Fzc2VyKSBlaW5zZXR6ZW4gKFRCQiBTLiAzNDUpLiJ9XSwgIm8iOiBbeyJiIjogMSwgInNjciI6IFsiZF96cyJdLCAidCI6ICJTSC1TY2hhbHRlciA2MyBBLCBDaGFyYWt0ZXJpc3RpayBFLCBpbSBOQVI6IHBsb21iaWVydCB1bmQgc2VsZWt0aXYgenUgZGVuIExTLVNjaGFsdGVybi4ifSwgeyJiIjogMSwgInNjciI6IFsiZF9oYWsiXSwgInQiOiAiSEFLIG1pdCBOSDAwIGdHIDEwMCBBOiBpbiBPcmRudW5nLiJ9LCB7ImIiOiAxLCAic2NyIjogWyJkX2hlcyJdLCAidCI6ICJGdW5kYW1lbnRlcmRlciwgV2Fzc2VybGVpdHVuZyB1bmQgSGVpenVuZyBzaW5kIGFuIGRlciBIYXVwdGVyZHVuZ3NzY2hpZW5lIGFuZ2VzY2hsb3NzZW4uIn0sIHsiYiI6IDEsICJzY3IiOiBbImRfenMiLCAiZF9hYnNhdWciLCAiZF9jZWUyIl0sICJ0IjogIkFic2F1Z2FubGFnZSBtaXQgZWlnZW5lciBDRUUtU3RlY2tkb3NlIGFuIEMxNjogQW5sYXVmc3Ryb20gMzIgQSwgQzE2IGjDpGx0IGJpcyA4MCBBLiJ9LCB7ImIiOiAyLCAic2NyIjogWyJkX3V2X2RnIl0sICJ0IjogIi1GMyBDMTYgaXN0IG5ldSAoNjAwMCBBLCBLbGFzc2UgMyk7IGZhbHNjaCBpc3QgbnVyIGRlciBNZXNzd2VydC4ifSwgeyJiIjogMiwgInNjciI6IFsiZF9wcm90X2RnIl0sICJ0IjogIi1GMSAoMCw5MiDOqSA8IDEsOTE3IM6pKSB1bmQgLUY0IEIxMCAoMSw2NCDOqSA8IDMsMDY3IM6pKSBzaW5kIGluIE9yZG51bmcuIn0sIHsiYiI6IDMsICJzY3IiOiBbImRfdGVycmFzc2UiXSwgInQiOiAiTEVELVN0cmFobGVyIFNjaHV0emtsYXNzZSBJSSwgSVA2NTogaW0gRnJlaWVuIGdlZWlnbmV0LiJ9LCB7ImIiOiAzLCAic2NyIjogWyJkX3Byb3Rfb2ciXSwgInQiOiAiUkNELVByw7xmdW5nICgxOSBtQSwgMjQgbXMpIHVuZCBhbGxlIFNjaGxlaWZlbmltcGVkYW56ZW4gKEIxNjogbWF4LiAxLDkxNyDOqSkgc2luZCBpbiBPcmRudW5nLiJ9LCB7ImIiOiAzLCAic2NyIjogWyJkX3V2X29nIl0sICJ0IjogIkxTLVNjaGFsdGVyIEIxNiwgNjAwMCBBLCBLbGFzc2UgMzogaW4gT3JkbnVuZy4ifV0sICJoIjogeyJiMiI6IDM2NjA4NDUzOCwgImIzIjogMzQ5OTEyOTU2NiwgImxlaHJlciI6IDIzNDkyMzEwMTR9fQ==";
+"use strict";
+/* ===================== Daten ===================== */
+const D = JSON.parse(decodeURIComponent(escape(atob(DATA_B64))));
+function hash(s){let h=5381;for(const c of s.toUpperCase().trim())h=((h*33)^c.charCodeAt(0))>>>0;return h;}
+const ST = {b1:true,b2:false,b3:false,lehrer:false,loes:false};
+try{localStorage.removeItem("pruefhaus_holzmann");}catch(e){} /* Freischaltung gilt nur bis zum Schließen */
+function speichern(){}
+
+/* ===================== Grundbausteine SVG ===================== */
+const TE = 36, H = 150;
+const FONT = 'font-family="Arial,Helvetica,sans-serif"';
+function T(x,y,txt,sz=12,opt=""){return `<text x="${x}" y="${y}" font-size="${sz}" ${FONT} ${opt}>${txt}</text>`;}
+function TC(x,y,txt,sz=12,opt=""){return T(x,y,txt,sz,`text-anchor="middle" ${opt}`);}
+function R(x,y,w,h,f="#fff",s="#888",opt=""){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" ${opt}/>`;}
+function L(pts,col="#000",w=4,opt=""){return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${opt}/>`;}
+function GY(pts,w=5){return L(pts,"#2e9e44",w)+L(pts,"#f2d500",w,`stroke-dasharray="7 7"`);}
+function lupeIcon(x,y){return `<g class="lupe" transform="translate(${x},${y})"><circle r="13" fill="#1F4E79" opacity=".88"/><circle cx="-2" cy="-2" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><line x1="2" y1="2" x2="7" y2="7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`;}
+function hs(go,x,y,w,h,inner,ix,iy){
+  ix = ix===undefined? x+w-6 : ix; iy = iy===undefined? y+6 : iy;
+  return `<g class="hs" data-go="${go}">${inner||""}<rect class="hsrahmen" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>${lupeIcon(ix,iy)}</g>`;
+}
+
+/* ===================== Geräte (halb realistisch) ===================== */
+const DEV = {}; let devNr = 0;
+function devReg(fn,o){const k="d"+(devNr++);DEV[k]={fn,o};return k;}
+function dev(fn,o,x,y,lupe=true){
+  const r = fn(o);
+  const k = lupe? devReg(fn,o):null;
+  return `<g transform="translate(${x},${y})" ${k?`class="dev" data-lupe="${k}"`:""}>${r.svg}${k?`<rect class="hsrahmen" x="-3" y="-3" width="${r.w+6}" height="${r.h+6}" rx="6"/>`:""}</g>`;
+}
+function schrauben(w,n,yy){let s="";for(let i=0;i<n;i++){const cx=w/n*i+w/n/2;s+=`<circle cx="${cx}" cy="${yy}" r="6.5" fill="#d4d4d4" stroke="#777"/><line x1="${cx-4}" y1="${yy}" x2="${cx+4}" y2="${yy}" stroke="#555" stroke-width="1.6"/>`;}return s;}
+function hebel(w,col="#333"){return R(6,38,w-12,34,col,"#111",'rx="4"')+R(10,42,w-20,10,"#666","none",'rx="2"');}
+function ls(o){
+  const n=o.pole||1,w=n*TE; let s=R(1,0,w-2,H,"#f7f7f3","#8a8a8a",'rx="4"')+schrauben(w,n,12)+schrauben(w,n,H-12)+hebel(w);
+  s+=TC(w/2,98,`${o.ch}${o.in}`,15,'font-weight="bold"');
+  s+=R(w/2-15,104,30,14,"#fff","#222")+TC(w/2,115,o.icn,9);
+  s+=R(w/2-7,121,14,14,"#fff","#222")+TC(w/2,132,o.kl,9);
+  return {w,h:H,svg:s};
+}
+function sls(o){
+  const w=3*TE; let s=R(1,0,w-2,H,"#e9eef6","#7a8899",'rx="4"')+schrauben(w,3,12)+schrauben(w,3,H-12)+hebel(w,"#9b1c1c");
+  s+=TC(w/2,90,"SH-Schalter",9)+TC(w/2,108,`${o.ch} ${o.in} A`,16,'font-weight="bold"');
+  s+=R(w/2-24,114,48,14,"#fff","#222")+TC(w/2,125,o.icn,9)+TC(w/2,140,"selektiv",8,'fill="#555"');
+  s+=`<circle cx="${w-10}" cy="30" r="5" fill="#c00"/><path d="M${w-10} 35 q-8 10 0 18" stroke="#888" fill="none"/>`;
+  return {w,h:H,svg:s};
+}
+function typSymbol(typ){
+  let s=R(0,0,40,26,"#fff","#222");
+  if(typ==="AC") s+=`<path d="M5 13 C10 1,14 1,20 13 S30 25,35 13" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  else s+=`<path d="M5 9 C9 2,12 2,15 9 S21 16,25 9" fill="none" stroke="#000" stroke-width="1.4" transform="translate(5,0)"/><path d="M6 22 Q10 13 14 22 M16 22 Q20 13 24 22 M26 22 Q30 13 34 22" fill="none" stroke="#000" stroke-width="1.4"/>`;
+  return s;
+}
+function rcd(o){
+  const n=o.pole===4?4:2,w=n*TE; let s=R(1,0,w-2,H,"#f7f7f3","#8a8a8a",'rx="4"')+schrauben(w,n,12)+schrauben(w,n,H-12)+hebel(w,"#1e3d66");
+  s+=`<circle cx="${w-16}" cy="88" r="9" fill="#f3c300" stroke="#8a7000"/>`+TC(w-16,92,"T",10,'font-weight="bold"');
+  s+=TC(w/2-8,92,`${o.in} A`,13,'font-weight="bold"')+TC(w/2,108,`I<tspan font-size="7">Δn</tspan> ${o.idn}`,11);
+  s+=`<g transform="translate(${w/2-20},113)">${typSymbol(o.typ)}</g>`;
+  return {w,h:H,svg:s};
+}
+function spd(o){
+  const w=4*TE; let s=R(1,0,w-2,H,"#f1f1f1","#8a8a8a",'rx="4"')+schrauben(w,4,12)+schrauben(w,4,H-12);
+  const lab=["L1","L2","L3","N"];
+  for(let i=0;i<4;i++){const x=i*TE; s+=R(x+3,26,TE-6,60,"#e2e2e2","#999",'rx="3"')+R(x+9,34,TE-18,14,o.status,"#444")+TC(x+TE/2,72,lab[i],9);}
+  s+=TC(w/2,102,`SPD Typ ${o.typ}`,13,'font-weight="bold"')+TC(w/2,116,"U<tspan font-size='7'>c</tspan> 275 V",9)+TC(w/2,128,o.daten,9);
+  return {w,h:H,svg:s};
+}
+const KENN = {2:"#ff9ccf",4:"#8b5a2b",6:"#2e9e44",10:"#e00000",13:"#111",16:"#999",20:"#2a5bd7",25:"#f2d500",35:"#111",50:"#fff",63:"#c46f32"};
+function neozed(o){
+  const w=54; let s=R(1,0,w-2,H,"#f4f4f0","#8a8a8a",'rx="4"')+schrauben(w,1,12)+schrauben(w,1,H-12);
+  s+=`<circle cx="${w/2}" cy="62" r="21" fill="#dadada" stroke="#777" stroke-width="2"/><circle cx="${w/2}" cy="62" r="7" fill="${KENN[o.in]||"#ccc"}" stroke="#444"/>`;
+  s+=TC(w/2,100,"D02",9)+TC(w/2,116,`${o.in} A`,13,'font-weight="bold"')+TC(w/2,130,"gG",9);
+  return {w,h:H,svg:s};
+}
+function diazed(o){
+  const w=76; let s=R(1,0,w-2,H,"#efe9da","#8a8a8a",'rx="4"')+schrauben(w,1,12)+schrauben(w,1,H-12);
+  s+=`<circle cx="${w/2}" cy="64" r="29" fill="#e8e1cf" stroke="#7a6d50" stroke-width="3"/><circle cx="${w/2}" cy="64" r="20" fill="#f6f2e8" stroke="#aaa"/><circle cx="${w/2}" cy="64" r="8" fill="${KENN[o.in]}" stroke="#444"/>`;
+  s+=TC(w/2,110,"Schmelzsicherung",8)+TC(w/2,124,`DII ${o.in} A gG`,11,'font-weight="bold"');
+  return {w,h:H,svg:s};
+}
+function ehz(o){
+  const w=120,h=170; let s=R(0,0,w,h,"#3b4048","#222",'rx="6"');
+  s+=TC(w/2,20,o.name,12,'fill="#fff" font-weight="bold"')+R(10,30,w-20,28,"#b9d9a9","#333",'rx="3"');
+  s+=T(16,50,o.kwh,13,'font-family="Courier New,monospace" font-weight="bold"')+T(w-38,50,"kWh",9);
+  s+=`<circle cx="22" cy="78" r="4" fill="#ff3b3b"/>`+T(32,82,"imp/kWh",8,'fill="#ccc"');
+  s+=TC(w/2,108,"eHZ  3 × 230/400 V",8,'fill="#ddd"')+TC(w/2,122,"5(60) A",8,'fill="#ddd"')+TC(w/2,150,o.nr,8,'fill="#aaa"');
+  return {w,h,svg:s};
+}
+function nh(o){
+  const w=60,h=150; let s=R(4,0,w-8,h,"#4a4a4a","#222",'rx="4"');
+  s+=R(22,4,16,22,"#cfd3d6","#666")+R(22,h-26,16,22,"#cfd3d6","#666")+R(8,24,w-16,h-48,"#efe5cf","#7a6a4a",'rx="3"');
+  s+=TC(w/2,52,"NH00",10,'font-weight="bold"')+TC(w/2,70,"gG",10)+TC(w/2,90,`${o.in} A`,13,'font-weight="bold"')+TC(w/2,108,"500 V",9);
+  return {w,h,svg:s};
+}
+function devText(x,y,w,bmk,unten){let s=TC(x+w/2,y-8,bmk,12,'font-weight="bold"');(unten||[]).forEach((t,i)=>s+=TC(x+w/2,y+H+15+i*13,t,10.5));return s;}
+function hutschiene(x,y,w){return R(x,y+H/2-12,w,24,"#c9ced3","#8f969c");}
+
+/* ===================== Bildschirme ===================== */
+const S = {};
+function scr(id,o){S[id]=o;}
+
+/* ---------- Haus ---------- */
+function schloss(x,y,offen){return offen?"":`<g transform="translate(${x},${y})"><rect x="-12" y="-4" width="24" height="18" rx="3" fill="#555"/><path d="M-7 -4 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#555" stroke-width="3"/></g>`;}
+function grau(offen){return offen?"":`opacity=".45"`;}
+scr("haus",{t:"Haus",p:null,svg:"0 0 1000 720",draw(){
+  let s=R(0,0,1000,720,"#dcecf7","none");
+  s+=R(0,560,1000,160,"#8b7355","none")+R(0,556,1000,8,"#5b8a3a","none");
+  // Dach
+  s+=`<polygon points="150,250 500,60 850,250" fill="#9c3f2b" stroke="#5a2418" stroke-width="3"/>`;
+  // DG Wohnung
+  s+=`<g ${grau(ST.b2)}>`+hs("s_wohn",290,150,420,98,`<polygon points="290,248 380,150 620,150 710,248" fill="#f3e6cf" stroke="#7a5"/>`+TC(500,200,"Wohnung der Eltern (DG)",18,'font-weight="bold"')+TC(500,224,"Bereich 2",13),696,160)+schloss(500,170,ST.b2)+"</g>";
+  // Dach-Blitzschutz
+  s+=hs("d_dach",470,26,60,60,`<line x1="500" y1="60" x2="500" y2="30" stroke="#666" stroke-width="5"/><circle cx="500" cy="28" r="4" fill="#666"/>`,535,32);
+  s+=L("500,60 850,250 870,250 870,560 870,600","#777",3);
+  // OG Buero (Holz)
+  let holz="";for(let x=160;x<840;x+=26)holz+=`<line x1="${x}" y1="252" x2="${x}" y2="398" stroke="#b7874f" stroke-width="2"/>`;
+  s+=`<g ${grau(ST.b3)}>`+hs("s_buero",160,252,680,146,R(160,252,680,146,"#e8c48f","#7a5230","stroke-width='3'")+holz+R(330,292,340,64,"#fffaf0","#7a5230",'rx="8" opacity=".9"')+TC(500,320,"CAD-Planungsbüro (OG, Holzanbau)",18,'font-weight="bold"')+TC(500,344,"Bereich 3",13),826,264)+schloss(500,280,ST.b3)+"</g>";
+  // EG
+  s+=R(160,400,680,158,"#f5f1e8","#666","stroke-width='3'")+R(210,430,150,90,"#bcd8ec","#666")+R(640,430,150,90,"#bcd8ec","#666");
+  s+=R(395,430,210,46,"#5a3a1c","#2c1a0a",'rx="4"')+TC(500,460,"Schreinerei Holzmann",16,'fill="#f7e2b5" font-weight="bold"');
+  s+=TC(500,505,"Ausstellung und Verkauf (EG)",14)+TC(500,525,"nicht Teil des Prüfauftrags",11,'fill="#666"');
+  // UG
+  s+=`<g>`+hs("s_tech",160,566,330,134,R(160,566,330,134,"#e0dbd0","#555","stroke-width='3'")+TC(325,625,"Technikraum (UG)",17,'font-weight="bold"')+TC(325,648,"Bereich 1",13),476,578)+"</g>";
+  s+=`<g>`+hs("s_werk",500,566,340,134,R(500,566,340,134,"#e0dbd0","#555","stroke-width='3'")+TC(670,625,"Werkstatt (UG)",17,'font-weight="bold"')+TC(670,648,"Bereich 1",13),826,578)+"</g>";
+  s+=T(20,30,"Tippe auf einen Raum oder ein Bauteil.",15,'fill="#1F4E79"');
+  return s;}});
+
+/* ---------- Technikraum ---------- */
+scr("s_tech",{t:"Technikraum",p:"haus",b:1,svg:"0 0 1000 620",draw(){
+  let s=R(0,0,1000,620,"#ece7dc","none")+R(0,520,1000,100,"#b9b2a3","none");
+  // HAK
+  s+=L("125,620 125,340","#333",14)+T(140,605,"vom Netz",13);
+  s+=hs("d_hak",60,170,130,170,R(60,170,130,170,"#bfc3c6","#555",'rx="6"')+`<polygon points="125,195 112,228 124,228 116,258 140,220 127,220 135,195" fill="#f2d500" stroke="#333"/>`+TC(125,300,"HAK",18,'font-weight="bold"'));
+  s+=L("125,170 125,120 230,120 230,250 260,250","#333",12);
+  // Zaehlerschrank
+  s+=hs("d_zs",260,80,340,420,R(260,80,340,420,"#f7f7f4","#666",'rx="8" stroke-width="3"')+R(275,100,150,380,"#fff","#999")+R(435,100,150,380,"#fff","#999")+`<circle cx="418" cy="290" r="5" fill="#777"/><circle cx="442" cy="290" r="5" fill="#777"/>`+TC(430,530,"Zählerschrank",16,'font-weight="bold"'));
+  // Haupterdungsschiene + Leitungen
+  s+=GY("690,422 690,560 640,560",5)+T(560,590,"Fundamenterder",12);
+  s+=R(760,0,26,520,"#9fa8b0","#666")+R(748,250,50,40,"#3b6fb0","#223")+T(690,276,"Wasser",13);
+  s+=R(830,0,22,520,"#c0392b","#7a1f17")+T(858,200,"Heizung",13);
+  s+=R(920,0,24,520,"#e6c200","#8a7400")+R(880,300,100,80,"#e6c200","#6b5a00",'rx="6"')+TC(930,345,"Gas",16,'font-weight="bold"');
+  s+=GY("720,412 720,380 760,380",4)+GY("750,412 750,395 830,395",4);
+  s+=hs("d_hes",640,395,150,40,R(650,405,130,16,"#c87533","#7a4518"),786,392)+T(630,455,"Haupterdungsschiene",12);
+  s+=hs("d_gas",872,290,116,100,"",984,296);
+  return s;}});
+
+scr("d_hak",{t:"Hausanschlusskasten",p:"s_tech",b:1,svg:"0 0 960 720",draw(){
+  let s=R(150,40,750,600,"#e4e5e2","#555",'rx="10" stroke-width="3"')+R(560,56,240,30,"#fff","#333")+TC(680,77,"HAK · 100 A · NH00 · Schutzklasse II",13);
+  const xs=[230,370,510], cols=["#7b4a1e","#111","#888"];
+  xs.forEach((x,i)=>{s+=L(`${x+30},720 ${x+30},330`,cols[i],8)+L(`${x+30},180 ${x+30},10`,cols[i],8);});
+  // PEN
+  s+=GY("680,720 680,620",9)+R(640,590,80,30,"#c8c8c8","#555")+TC(680,610,"PEN",12,'font-weight="bold"');
+  // PE- und N-Schiene
+  s+=R(740,470,110,24,"#2e9e44","#1b6b2c")+TC(795,488,"PE",12,'fill="#fff" font-weight="bold"')+R(740,530,110,24,"#2a5bd7","#16397f")+TC(795,548,"N",12,'fill="#fff" font-weight="bold"');
+  s+=GY("680,590 680,482 740,482",6)+L("720,605 760,605 760,554","#2a5bd7",6);
+  ["760","795","830"].forEach(x=>{s+=`<circle cx="${x}" cy="476" r="5" fill="#ddd" stroke="#333"/><circle cx="${x}" cy="536" r="5" fill="#ddd" stroke="#333"/>`;});
+  s+=GY("850,482 870,482 870,10",6)+L("850,542 885,542 885,10","#2a5bd7",6);
+  xs.forEach(x=>s+=dev(nh,{in:100},x,180));
+  s+=T(160,700,"NAYY-J 4 × 50 mm² vom Netz: L1, L2, L3, PEN",13);
+  s+=T(560,28,"NYY-J 5 × 16 mm² zum Zählerschrank",13);
+  return s;}});
+
+scr("d_hes",{t:"Haupterdungsschiene",p:"s_tech",b:1,svg:"0 0 900 560",draw(){
+  let s=R(0,0,900,560,"#ece7dc","none")+R(100,240,700,44,"#c87533","#7a4518",'rx="4"')+TC(450,230,"Haupterdungsschiene",16,'font-weight="bold"');
+  const lab=["Fundamenterder","Wasserleitung","Heizung","Antenne","","",""];
+  for(let i=0;i<7;i++){const x=150+i*100; s+=`<circle cx="${x}" cy="262" r="11" fill="#ddd" stroke="#333" stroke-width="2"/><line x1="${x-7}" y1="262" x2="${x+7}" y2="262" stroke="#333" stroke-width="2"/>`;
+    if(lab[i]){s+=GY(`${x},262 ${x},${i%2?420:470}`,6)+TC(x,(i%2?440:490),lab[i],13);}}
+  s+=T(100,540,"Querschnitt der angeschlossenen Leiter: 10 mm² bzw. 16 mm² Cu",12,'fill="#555"');
+  return s;}});
+
+scr("d_gas",{t:"Gasleitung",p:"s_tech",b:1,svg:"0 0 700 520",draw(){
+  let s=R(0,0,700,520,"#ece7dc","none")+R(320,0,60,520,"#e6c200","#8a7400")+R(250,180,200,150,"#e6c200","#6b5a00",'rx="10"');
+  s+=R(285,215,130,40,"#222","#000")+T(296,243,"0 4 2 7 1,3",20,'fill="#fff" font-family="Courier New,monospace"')+TC(350,295,"Gaszähler",16,'font-weight="bold"');
+  s+=TC(350,400,"Gasleitung aus Stahl",14);
+  return s;}});
+
+scr("d_zs",{t:"Zählerschrank",p:"s_tech",b:1,svg:"0 0 1240 900",draw(){
+  let s=R(20,20,1200,840,"#f3f3f0","#888",'rx="8" stroke-width="3"');
+  const name=["Werkstatt","Büro OG","Wohnung DG"], ziel=["UV Werkstatt","UV Büro OG","UV Wohnung DG"], kwh=["031 842,6","008 120,3","054 377,9"];
+  for(let f=0;f<3;f++){const x0=35+f*295;
+    s+=T(x0,48,`Zählerfeld ${f+1} – ${name[f]}`,14,'font-weight="bold"');
+    s+=R(x0,58,285,215,"#fff","#999",'stroke-dasharray="6 4"')+T(x0+8,76,"AAR",12,'font-weight="bold" fill="#555"');
+    s+=hutschiene(x0+20,85,245);
+    for(let i=0;i<3;i++) s+=dev(neozed,{in:63},x0+52+i*64,85);
+    s+=T(x0+8,262,`Abgang NYY-J 5 × 16 mm² → ${ziel[f]}`,11.5);
+    s+=R(x0,283,285,282,"#fff","#999",'stroke-dasharray="6 4"')+T(x0+8,301,"Zählerplatz",12,'font-weight="bold" fill="#555"');
+    s+=dev(ehz,{name:`Zähler ${f+1}`,kwh:kwh[f],nr:`1ESY 1160 4${f}87 21`},x0+82,330);
+    s+=R(x0,575,285,270,"#fff6f6","#999",'stroke-dasharray="6 4"')+T(x0+8,593,"NAR (plombiert)",12,'font-weight="bold" fill="#555"')+`<circle cx="${x0+270}" cy="589" r="6" fill="#c00"/>`;
+    s+=hutschiene(x0+6,620,274);
+    s+=dev(sls,{ch:"E",in:63,icn:"25000"},x0+12,620);
+    if(f===0) s+=dev(spd,{typ:"2",status:"#e00000",daten:"I<tspan font-size='7'>n</tspan> 20 kA  I<tspan font-size='7'>max</tspan> 40 kA"},x0+130,620);
+    s+=T(x0+12,800,f===0?"-F1 SH-Schalter   -F2 SPD":"-F1 SH-Schalter",11);
+  }
+  // Verteilerfeld
+  const vx=925; s+=T(vx,48,"Verteilerfeld (hinter Zähler 1)",14,'font-weight="bold"');
+  s+=R(vx,58,285,787,"#fff","#999",'stroke-dasharray="6 4"');
+  s+=hutschiene(vx+10,120,265);
+  s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3",pole:3},vx+20,120)+devText(vx+20,120,108,"-F10",["Formatkreissäge","CEE 16 A","NYM-J 5 × 2,5 mm²"]);
+  s+=dev(ls,{ch:"C",in:16,icn:"6000",kl:"3",pole:3},vx+150,120)+devText(vx+150,120,108,"-F11",["Absauganlage","NYM-J 5 × 2,5 mm²"]);
+  s+=hutschiene(vx+10,400,265);
+  s+=dev(ls,{ch:"B",in:10,icn:"6000",kl:"3"},vx+20,400)+devText(vx+20,400,36,"-F12",["Licht"]);
+  s+=dev(rcd,{in:40,idn:"0,03 A",typ:"A",pole:4},vx+70,400)+devText(vx+70,400,144,"-Q1",["RCD Steckdosen","Werkstatt"]);
+  s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3"},vx+225,400)+devText(vx+225,400,36,"-F13",["Steckd."]);
+  s+=T(vx+10,640,"N- und PE-Klemmen",11,'fill="#555"')+R(vx+10,650,120,14,"#2a5bd7","#16397f")+R(vx+140,650,120,14,"#2e9e44","#1b6b2c");
+  s+=T(40,885,"Hauptleitung NYY-J 5 × 16 mm² vom HAK (von unten in die NAR)",13);
+  return s;}});
+
+scr("d_dach",{t:"Dach",p:"haus",b:1,svg:"0 0 800 500",draw(){
+  let s=R(0,0,800,500,"#dcecf7","none")+`<polygon points="60,420 400,120 740,420" fill="#9c3f2b" stroke="#5a2418" stroke-width="4"/>`;
+  s+=L("400,120 400,40","#666",7)+L("400,120 740,420 760,420 760,500","#777",5);
+  s+=T(420,60,"Fangstange",15)+T(600,330,"Ableitung",15)+T(560,490,"zur Erdungsanlage",14);
+  s+=TC(400,470,"Auf dem Dach ist ein äußerer Blitzschutz montiert.",15,'fill="#1F4E79"');
+  return s;}});
+
+/* ---------- Werkstatt ---------- */
+scr("s_werk",{t:"Werkstatt",p:"haus",b:1,svg:"0 0 1000 620",draw(){
+  let s=R(0,0,1000,620,"#efe8dc","none")+R(0,500,1000,120,"#c9b48f","none");
+  // CEE-Dose + Leitung
+  s+=L("120,0 120,170","#555",6)+hs("d_cee",80,170,80,80,R(90,180,60,60,"#d32f2f","#7a1111",'rx="8"')+`<circle cx="120" cy="210" r="18" fill="#a11" stroke="#fff" stroke-width="2"/>`,156,176);
+  s+=L("120,240 120,330 250,330 250,420","#222",5);
+  // Saege
+  s+=hs("d_saege",180,300,420,210,R(200,380,380,30,"#7b8c99","#3c4a55")+R(230,410,40,90,"#4c5a66","#222")+R(510,410,40,90,"#4c5a66","#222")+R(180,360,140,20,"#9aa7b1","#3c4a55")+`<path d="M400 380 A40 40 0 0 1 480 380" fill="#bbb" stroke="#555" stroke-width="3"/>`+R(380,420,120,70,"#5a6b78","#222")+TC(440,460,"FK 3200",14,'fill="#fff" font-weight="bold"'));
+  s+=TC(390,540,"Formatkreissäge",15,'font-weight="bold"');
+  // Absaugung
+  s+=hs("d_absaug",680,280,170,230,`<ellipse cx="765" cy="300" rx="70" ry="18" fill="#3e8e41"/>`+R(695,300,140,190,"#3e8e41","#1f5a22")+`<ellipse cx="765" cy="490" rx="70" ry="18" fill="#2f6f32"/>`+L("695,340 600,340 560,380","#888",14));
+  s+=TC(765,540,"Absauganlage",15,'font-weight="bold"');
+  // Notiz
+  s+=hs("d_notiz_werk",820,60,140,120,`<g transform="rotate(4 890 120)">${R(830,70,120,100,"#fff7a8","#c9b94a")}${TC(890,110,"Notiz",16,'font-family="Comic Sans MS,cursive"')}${TC(890,135,"vom Kunden",13,'font-family="Comic Sans MS,cursive"')}</g>`);
+  return s;}});
+
+function html_schild(titel,zeilen){return `<div class="schild"><h4>${titel}</h4><table>${zeilen.map(z=>`<tr><td>${z[0]}</td><td>${z[1]}</td></tr>`).join("")}</table></div>`;}
+scr("d_saege",{t:"Kreissäge – Leistungsschild",p:"s_werk",b:1,html(){return `<div class="karte"><h2>Formatkreissäge FK 3200</h2>`+html_schild("Drehstrommotor",[["Bauart","3 ~ Motor"],["U","400 V Δ"],["f","50 Hz"],["P","7,5 kW"],["I<sub>N</sub>","15 A"],["I<sub>A</sub> / I<sub>N</sub>","6"],["cos φ","0,85"],["Schutzart","IP54"],["Baujahr","2026"]])+`</div>`;}});
+scr("d_absaug",{t:"Absauganlage – Leistungsschild",p:"s_werk",b:1,html(){return `<div class="karte"><h2>Absauganlage AS 2200</h2>`+html_schild("Drehstrommotor",[["U","400 V Y"],["f","50 Hz"],["P","2,2 kW"],["I<sub>N</sub>","5 A"],["I<sub>A</sub> / I<sub>N</sub>","6,4"],["Schutzart","IP54"]])+`</div>`;}});
+scr("d_cee",{t:"CEE-Steckdose",p:"s_werk",b:1,html(){return `<div class="karte"><h2>CEE-Steckdose Kreissäge</h2>`+html_schild("Aufdruck",[["Bemessungsstrom","16 A"],["Spannung","400 V, 3 L + N + PE"],["Schutzart","IP44"],["Zuleitung","NYM-J 5 × 2,5 mm² vom Zählerschrank, -F10"]])+`</div>`;}});
+scr("d_notiz_werk",{t:"Notiz vom Kunden",p:"s_werk",b:1,html(){return `<div class="notiz">Hallo Prüfer,<br>die Sicherung der neuen Säge fliegt jedes Mal raus, wenn ich sie einschalte!<br>Dann muss ich in den Keller und -F10 im Zählerschrank wieder reindrücken.<br>Beim zweiten oder dritten Mal klappt es manchmal.<br>Ich glaube, die Säge ist kaputt!<br><br>Holzmann jun.</div>`;}});
+
+/* ---------- Wohnung DG ---------- */
+scr("s_wohn",{t:"Wohnung DG – Wohnzimmer",p:"haus",b:2,svg:"0 0 1000 620",draw(){
+  let s=R(0,0,1000,620,"#f4ead8","none")+`<polygon points="0,0 260,0 0,200" fill="#e2d4bb"/><polygon points="1000,0 740,0 1000,200" fill="#e2d4bb"/>`+R(0,510,1000,110,"#a9825a","none");
+  s+=hs("d_uv_dg",90,190,150,200,R(100,200,130,180,"#fafafa","#777",'rx="6" stroke-width="3"')+R(112,215,106,150,"#fff","#bbb")+TC(165,410,"Unterverteilung",14,'font-weight="bold"'));
+  // Sofa
+  s+=R(380,380,360,110,"#6d8fb3","#3c5a7a",'rx="20"')+R(360,410,40,90,"#5b7ea3","#3c5a7a",'rx="12"')+R(720,410,40,90,"#5b7ea3","#3c5a7a",'rx="12"')+R(400,350,320,60,"#7fa0c2","#3c5a7a",'rx="16"');
+  s+=hs("d_steckdose_dg",790,400,70,70,R(800,410,50,50,"#f2f0e8","#777",'rx="8"')+`<circle cx="825" cy="435" r="16" fill="#ddd" stroke="#888"/><circle cx="819" cy="435" r="3" fill="#333"/><circle cx="831" cy="435" r="3" fill="#333"/>`,856,406);
+  // Tisch + Protokoll
+  s+=R(470,500,180,14,"#7a5230","#4a2f18")+hs("d_prot_dg",500,450,120,55,`<g transform="rotate(-6 560 480)">${R(510,460,100,40,"#fff","#555")}${T(518,477,"Messprotokoll",11)}${L("518,487 600,487","#999",2)}</g>`,616,456);
+  s+=hs("d_notiz_dg",820,80,130,110,`<g transform="rotate(-3 885 135)">${R(830,90,110,90,"#fff7a8","#c9b94a")}${TC(885,135,"Notiz",16,'font-family="Comic Sans MS,cursive"')}</g>`);
+  return s;}});
+
+scr("d_uv_dg",{t:"Unterverteilung Wohnung",p:"s_wohn",b:2,svg:"0 0 920 520",draw(){
+  let s=R(20,20,880,480,"#f6f6f3","#777",'rx="8" stroke-width="3"')+T(40,50,"Zuleitung NYM-J 5 × 16 mm² von Zähler 3",13);
+  s+=hutschiene(40,90,840);
+  const d=[[ls,{ch:"B",in:16,icn:"3000",kl:"2"},"-F1",["Steckdosen","Wohnzimmer","NYIF 2 × 1,5"]],[ls,{ch:"B",in:16,icn:"3000",kl:"2"},"-F2",["Steckdosen","Schlafz./Balkon","NYM-J 3 × 1,5"]],[ls,{ch:"C",in:16,icn:"6000",kl:"3"},"-F3",["Steckdosen","Küche","NYM-J 3 × 2,5"]],[ls,{ch:"B",in:10,icn:"3000",kl:"2"},"-F4",["Licht","Wohnen","NYM-J 3 × 1,5"]],[diazed,{in:25},"-F5",["Licht","Flur/Bad","NYM-J 3 × 1,5"]]];
+  let x=80; d.forEach(e=>{const w=e[0](e[1]).w; s+=dev(e[0],e[1],x,90)+devText(x,90,w,e[2],e[3]); x+=w+110;});
+  s+=T(60,420,"N",13,'font-weight="bold"')+R(80,408,300,16,"#2a5bd7","#16397f")+T(440,420,"PE",13,'font-weight="bold"')+R(470,408,300,16,"#2e9e44","#1b6b2c");
+  s+=T(60,470,"Leitungen: Querschnitte stehen unter den Geräten.",12,'fill="#555"');
+  return s;}});
+
+scr("d_steckdose_dg",{t:"Steckdose Wohnzimmer (geöffnet)",p:"s_wohn",b:2,svg:"0 0 700 600",draw(){
+  let s=R(0,0,700,600,"#f4ead8","none")+`<circle cx="350" cy="260" r="190" fill="#e9e6dc" stroke="#888" stroke-width="3"/>`;
+  s+=R(330,60,40,40,"#c9c9c9","#666")+R(330,420,40,40,"#c9c9c9","#666")+TC(350,48,"Schutzkontakt",13);
+  // Klemmen
+  s+=R(220,230,60,40,"#c9a227","#6a5410")+TC(250,256,"L",15,'font-weight="bold"')+R(420,230,60,40,"#c9a227","#6a5410")+TC(450,256,"N",15,'font-weight="bold"');
+  s+=R(320,330,60,40,"#c9c9c9","#555")+TC(350,356,"⏚",18);
+  s+=L("350,330 350,100","#999",5);
+  // Leitung von unten
+  s+=R(320,520,60,80,"#e8e8e8","#888")+TC(350,588,"NYIF 2 × 1,5 mm²",13);
+  s+=L("340,520 340,420 250,300 250,270","#111",7)+L("360,520 360,420 450,300 450,270","#777",7);
+  s+=L("480,250 520,250 520,350 380,350","#777",4);
+  return s;}});
+
+function protokoll(titel,kopf,spalten,zeilen,unten){return `<div class="protokoll"><h2>${titel}</h2><div class="kopf">${kopf.map(k=>`<span>${k}</span>`).join("")}</div><table><tr>${spalten.map(c=>`<th>${c}</th>`).join("")}</tr>${zeilen.map(z=>`<tr>${z.map((c,i)=>`<td class="${i<2?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</table><div class="unter">${unten}</div></div>`;}
+scr("d_prot_dg",{t:"Messprotokoll Wohnung",p:"s_wohn",b:2,html(){return protokoll("Prüfprotokoll – Messungen (Auszug)",["Anlage: Wohnung DG, Holzmann","Netz: TN-C-S, U<sub>0</sub> = 230 V","Messgerät: Installationstester","Messung der Schleifenimpedanz L–PE an der ungünstigsten Stelle"],
+  ["Stromkreis","Bezeichnung","Schutzorgan","Leitung","Z<sub>Sm</sub> gemessen","RCD"],
+  [["-F1","Steckdosen Wohnzimmer","B16","NYIF 2 × 1,5","0,92 Ω","–"],["-F2","Steckdosen Schlafzimmer, Balkon","B16","NYM-J 3 × 1,5","2,31 Ω","–"],["-F3","Steckdosen Küche","C16","NYM-J 3 × 2,5","1,12 Ω","–"],["-F4","Licht Wohnen","B10","NYM-J 3 × 1,5","1,64 Ω","–"],["-F5","Licht Flur, Bad","Schmelzsicherung 25 A","NYM-J 3 × 1,5","1,05 Ω","–"]],
+  "Bewertung: <i>noch offen</i> &nbsp;·&nbsp; Prüfer: ____________");}});
+scr("d_notiz_dg",{t:"Notiz vom Kunden",p:"s_wohn",b:2,html(){return `<div class="notiz">Die Elektrik in unserer Wohnung hat noch mein Vater gemacht.<br>Bei der Renovierung hat nur die Küche einen neuen Automaten bekommen, weil der alte kaputt war.<br>Sonst lief doch immer alles!<br><br>Holzmann sen.</div>`;}});
+
+/* ---------- Buero OG ---------- */
+scr("s_buero",{t:"CAD-Büro OG",p:"haus",b:3,svg:"0 0 1000 620",draw(){
+  let s=R(0,0,1000,620,"#e8c48f","none");for(let x=0;x<1000;x+=30)s+=`<line x1="${x}" y1="0" x2="${x}" y2="500" stroke="#c99a5e" stroke-width="2"/>`;
+  s+=R(0,500,1000,120,"#8f8f8f","none");
+  s+=hs("d_holz",20,20,250,50,R(25,25,240,40,"#fffaf0","#7a5230",'rx="6"')+TC(145,51,"Holzanbau 2026",15,'font-weight="bold"'),264,26);
+  s+=hs("d_uv_og",40,170,120,170,R(50,180,100,150,"#fafafa","#777",'rx="6" stroke-width="3"')+R(60,195,80,120,"#fff","#bbb")+TC(100,360,"UV Büro",14,'font-weight="bold"'));
+  // 8 Arbeitsplaetze in 2 Reihen
+  let pcs="";
+  for(let r=0;r<2;r++)for(let i=0;i<4;i++){const sc=r?0.7:1,x=230+i*(r?110:140)+(r?40:0),y=r?300:390;
+    pcs+=`<g transform="translate(${x},${y}) scale(${sc})">${R(0,40,110,10,"#6d4c2f","#3a2a18")}${R(20,0,70,40,"#222","#000",'rx="3"')}${R(25,4,60,30,"#6fa8dc","none")}${R(90,50,18,40,"#333","#111")}</g>`;}
+  s+=hs("d_pc",220,280,560,190,pcs,770,290)+TC(500,500,"8 CAD-Arbeitsplätze",14,'font-weight="bold"');
+  // Server
+  s+=hs("d_server",800,220,90,250,R(805,225,80,240,"#2b2f36","#000",'rx="4"')+[0,1,2,3,4,5].map(i=>R(815,240+i*36,60,24,"#3d434c","#555")+`<circle cx="865" cy="${252+i*36}" r="3" fill="${i%2?"#3f3":"#39f"}"/>`).join(""),884,226)+TC(845,490,"Server",14,'font-weight="bold"');
+  // Terrassentuer
+  s+=hs("d_terrasse",900,120,95,350,R(905,130,85,340,"#cfe6f5","#555",'stroke-width="3"')+TC(947,300,"Dach-",13)+TC(947,316,"terrasse",13),985,136);
+  // Notiz + Protokoll
+  s+=hs("d_notiz_og",440,40,120,100,`<g transform="rotate(3 500 90)">${R(450,50,100,80,"#fff7a8","#c9b94a")}${TC(500,95,"Notiz",16,'font-family="Comic Sans MS,cursive"')}</g>`);
+  s+=hs("d_prot_og",600,40,140,100,`<g transform="rotate(-4 670 90)">${R(610,55,120,70,"#fff","#555")}${T(620,78,"Messprotokoll",12)}${L("620,90 718,90","#999",2)}${L("620,102 718,102","#999",2)}</g>`);
+  return s;}});
+
+scr("d_uv_og",{t:"Unterverteilung Büro",p:"s_buero",b:3,svg:"0 0 920 640",draw(){
+  let s=R(20,20,880,600,"#f6f6f3","#777",'rx="8" stroke-width="3"')+T(40,50,"Zuleitung NYY-J 5 × 16 mm² von Zähler 2",13);
+  s+=hutschiene(40,90,840);
+  s+=dev(rcd,{in:40,idn:"0,03 A",typ:"AC",pole:4},70,90)+devText(70,90,144,"-Q1",["RCD für alle","Stromkreise"]);
+  const d=[["-F1",["Arbeitspl.","1 und 2"]],["-F2",["Arbeitspl.","3 und 4"]],["-F3",["Arbeitspl.","5 und 6"]],["-F4",["Arbeitspl.","7 und 8"]],["-F5",["Server"]],["-F6",["Dachterr.","Licht"]]];
+  d.forEach((e,i)=>{const x=290+i*95; s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3"},x,90)+devText(x,90,36,e[0],e[1]);});
+  s+=L("142,240 142,300 860,300","#333",3,'stroke-dasharray="2 0"')+T(380,322,"Kammschiene: -Q1 versorgt -F1 bis -F6",12,'fill="#555"');
+  for(let i=0;i<6;i++){const x=308+i*95; s+=L(`${x},300 ${x},240`,"#333",3);}
+  s+=T(60,420,"Abgänge -F1 bis -F6: NYM-J 3 × 2,5 mm²",13);
+  s+=T(60,520,"N",13,'font-weight="bold"')+R(80,508,300,16,"#2a5bd7","#16397f")+T(440,520,"PE",13,'font-weight="bold"')+R(470,508,300,16,"#2e9e44","#1b6b2c");
+  return s;}});
+
+scr("d_pc",{t:"CAD-Arbeitsplatz – Typenschild PC",p:"s_buero",b:3,html(){return `<div class="karte"><h2>Workstation CAD-Pro (an jedem der 8 Arbeitsplätze)</h2>`+html_schild("Typenschild",[["Eingang","230 V ~ 50 Hz"],["Leistung","650 W"],["Schutzklasse","I"],["Ableitstrom","≤ 3,5 mA"],["Hersteller","Beispiel GmbH"]])+`</div>`;}});
+scr("d_server",{t:"Server",p:"s_buero",b:3,html(){return `<div class="karte"><h2>Server (Projektdaten, Wert ca. 18 000 €)</h2>`+html_schild("Typenschild Server",[["Eingang","230 V ~ 50 Hz"],["Leistung","900 W"],["Schutzklasse","I"],["Ableitstrom","≤ 3,5 mA"]])+html_schild("Steckdosenleiste im Rack (Aufdruck)",[["Steckplätze","6"],["Bemessung","16 A, 250 V ~"],["Schutzart","IP20"],["Anschluss","Stromkreis -F5"]])+`</div>`;}});
+scr("d_terrasse",{t:"Dachterrasse",p:"s_buero",b:3,svg:"0 0 900 560",draw(){
+  let s=R(0,0,900,560,"#e8c48f","none");for(let x=0;x<900;x+=30)s+=`<line x1="${x}" y1="0" x2="${x}" y2="460" stroke="#c99a5e" stroke-width="2"/>`;
+  s+=R(0,460,900,100,"#b0b0b0","none")+T(30,40,"Außenwand Büro (Dachterrasse, ohne Überdachung)",15,'font-weight="bold"');
+  const sd=()=>({w:140,h:170,svg:R(0,0,140,140,"#f2f0e8","#777",'rx="14"')+`<circle cx="70" cy="70" r="42" fill="#ddd" stroke="#888" stroke-width="2"/><circle cx="56" cy="70" r="6" fill="#333"/><circle cx="84" cy="70" r="6" fill="#333"/>`+TC(70,128,"IP20",12)+TC(70,162,"Steckdose",14,'font-weight="bold"')});
+  const st=()=>({w:220,h:200,svg:R(60,0,100,30,"#555","#222")+`<polygon points="20,40 200,40 180,130 40,130" fill="#3a3a3a" stroke="#111"/>`+R(55,55,110,55,"#fff9c4","#999")+R(30,140,160,46,"#ececec","#888",'rx="4"')+`<rect x="40" y="150" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5"/><rect x="45" y="155" width="10" height="10" fill="none" stroke="#000" stroke-width="1.5"/>`+T(70,167,"IP65 · 50 W",13)+TC(110,182,"LED-Strahler",11)});
+  s+=dev(sd,{},150,250)+dev(st,{},520,120);
+  return s;}});
+scr("d_notiz_og",{t:"Notiz der Kundin",p:"s_buero",b:3,html(){return `<div class="notiz">Jeden Morgen, wenn wir alle Rechner einschalten, fliegt der FI raus.<br>Dann ist auch der Server aus und wir verlieren Daten!<br>Und bei Gewitter habe ich jedes Mal Angst um den Server.<br><br>Lena Holzmann</div>`;}});
+scr("d_holz",{t:"Holzanbau",p:"s_buero",b:3,html(){return `<div class="karte"><h2>Holzanbau 2026</h2><p>Das Obergeschoss wurde bei der Renovierung als Anbau in <b>Holzständerbauweise</b> neu errichtet. Wände und Decke bestehen aus Holz, die Leitungen liegen in den Holzwänden.</p></div>`;}});
+scr("d_prot_og",{t:"Messprotokoll Büro",p:"s_buero",b:3,html(){return protokoll("Prüfprotokoll – Messungen (Auszug)",["Anlage: CAD-Büro OG","Netz: TN-C-S, U<sub>0</sub> = 230 V","Messgerät: Installationstester","Messung bei ausgeschalteten PCs"],
+  ["Stromkreis","Bezeichnung","Schutzorgan","Z<sub>Sm</sub> gemessen","RCD -Q1: I<sub>Δ</sub>","RCD -Q1: t<sub>A</sub>"],
+  [["-F1","Arbeitsplätze 1, 2","B16","0,58 Ω","19 mA","24 ms"],["-F2","Arbeitsplätze 3, 4","B16","0,61 Ω","",""],["-F3","Arbeitsplätze 5, 6","B16","0,66 Ω","",""],["-F4","Arbeitsplätze 7, 8","B16","0,70 Ω","",""],["-F5","Server","B16","0,55 Ω","",""],["-F6","Dachterrasse, Licht","B16","0,83 Ω","",""]],
+  "RCD -Q1: Bemessungsdifferenzstrom 30 mA. Prüftaste: funktioniert. &nbsp;·&nbsp; Prüfer: ____________");}});
+
+/* ===================== Start ===================== */
+scr("start",{t:"Prüfauftrag",p:null,html(){return `<div class="karte start"><h2>Prüfauftrag: Schreinerei Holzmann</h2>
+<p>Die <b>Schreinerei Holzmann</b> wurde bei der Übergabe an den Sohn renoviert. Im Haus sind:</p>
+<ul><li><b>Keller:</b> Technikraum mit Hausanschluss und Zählerschrank, Werkstatt mit Maschinen</li>
+<li><b>Obergeschoss:</b> neues CAD-Planungsbüro von Lena Holzmann</li>
+<li><b>Dachgeschoss:</b> Wohnung der Eltern</li></ul>
+<p>Euer Betrieb macht die <b>Prüfung vor der Inbetriebnahme</b>. Die Anlage soll auf Mängel geprüft werden.</p>
+<p style="text-align:center"><button style="background:#1F4E79;color:#fff;font-size:17px;padding:10px 26px" onclick="go('haus')">Zum Haus</button></p></div>`;}});
+
+/* ===================== Navigation ===================== */
+let cur="start";
+function offen(b){return !b||ST["b"+b];}
+function go(id){
+  const sc=S[id]; if(!sc)return;
+  if(!offen(sc.b)){codeDialog(`Bereich ${sc.b} ist noch gesperrt. Gib den Code ein.`,id);return;}
+  cur=id; render(); window.scrollTo(0,0);
+}
+function zurueck(){const p=S[cur].p; go(p||"start");}
+function render(){
+  const sc=S[cur], v=document.getElementById("view");
+  devNr=0; for(const k in DEV)delete DEV[k];
+  if(sc.html) v.innerHTML=sc.html();
+  else v.innerHTML=`<svg class="szene" viewBox="${sc.svg}" xmlns="http://www.w3.org/2000/svg">${sc.draw()}</svg>`+(cur.startsWith("d_")&&Object.keys(DEV).length?`<p class="hinweis">Tippe auf ein Gerät, um es vergrößert zu sehen.</p>`:"");
+  // Brotkrumen
+  const kette=[];let c=cur;while(c){kette.unshift(c);c=S[c].p;}
+  document.getElementById("crumb").innerHTML=kette.map((k,i)=>i<kette.length-1?`<span onclick="go('${k}')">${S[k].t}</span>`:`<b>${S[k].t}</b>`).join(" › ");
+  document.getElementById("btnZurueck").disabled = cur==="start";
+  document.getElementById("btnLoes").style.display = ST.lehrer?"":"none";
+  document.getElementById("btnLoes").textContent = ST.loes?"Lösung ausblenden":"Lösung zeigen";
+  loesPanel();
+}
+document.getElementById("view").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){go(g.dataset.go);return;}
+  const d=e.target.closest("[data-lupe]"); if(d){lupe(d.dataset.lupe);}
+});
+
+/* ===================== Lupe und Dialoge ===================== */
+function modal(inner){const m=document.getElementById("modal");m.innerHTML=`<div class="box"><button class="zu sek" onclick="zuModal()">✕</button>${inner}</div>`;m.style.display="flex";}
+function zuModal(){document.getElementById("modal").style.display="none";}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")zuModal();});
+function lupe(k){const d=DEV[k]; if(!d)return; const r=d.fn(d.o); const p=10;
+  modal(`<svg viewBox="${-p} ${-p} ${r.w+2*p} ${r.h+2*p}" width="${Math.min(900,(r.w+20)*3.2)}" xmlns="http://www.w3.org/2000/svg">${r.svg}</svg>`);}
+let nachCode=null;
+function codeDialog(text,ziel){nachCode=ziel||null;
+  modal(`<h3 style="margin-top:0;color:#1F4E79">Bereich freischalten</h3><p>${text||"Gib den Code deiner Lehrkraft ein."}</p><input id="code" autocomplete="off" autocapitalize="characters"> <button onclick="pruefeCode()">OK</button><p id="codeMeld" style="color:#C00000"></p>`);
+  setTimeout(()=>{const i=document.getElementById("code");i.focus();i.addEventListener("keydown",e=>{if(e.key==="Enter")pruefeCode();});},50);}
+function pruefeCode(){const c=document.getElementById("code").value; const h=hash(c);
+  if(h===D.h.b2){ST.b2=true;} else if(h===D.h.b3){ST.b2=true;ST.b3=true;} else if(h===D.h.lehrer){ST.b2=ST.b3=true;ST.lehrer=true;}
+  else {document.getElementById("codeMeld").textContent="Der Code stimmt nicht.";return;}
+  speichern(); zuModal(); if(nachCode&&offen(S[nachCode].b))go(nachCode); else render();}
+function toggleLoes(){ST.loes=!ST.loes;render();}
+
+/* ===================== Lösung (nur Lehrkraft) ===================== */
+function loesPanel(){
+  const el=document.getElementById("loes"); el.innerHTML="";
+  if(!(ST.lehrer&&ST.loes))return;
+  let m,o;
+  if(cur==="haus"||cur==="start"){m=D.m;o=[];}
+  else{m=D.m.filter(x=>x.scr.includes(cur)); o=D.o.filter(x=>x.scr.includes(cur));}
+  if(!m.length&&!o.length){el.innerHTML=`<div class="lpanel">Hier gibt es keinen Mangel.</div>`;return;}
+  const nr=x=>D.m.indexOf(x)+1; const f=t=>t.replace(/([A-Za-z])_([A-Za-z]+(?:,max)?)/g,'$1<sub>$2</sub>');
+  el.innerHTML=`<div class="lpanel"><h3>Lösung: Mängel ${cur==="haus"?"(alle Bereiche)":"hier"}</h3><ol>${m.map(x=>`<li value="${nr(x)}"><b>${x.ort}:</b> ${f(x.m)}<br><span class="v">→ ${f(x.v)}</span></li>`).join("")}</ol>${o.length?`<h3 class="ok">In Ordnung</h3><ul>${o.map(x=>`<li class="ok">${x.t}</li>`).join("")}</ul>`:""}</div>`;
+}
+/* ===== Realistischere Geräte und Verteiler (nach Fotos Hager/ABB/Mennekes) ===== */
+function schr(cx,cy,r=6){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#cfcfcf" stroke="#6f6f6f"/><path d="M${cx-r*0.6} ${cy}h${r*1.2}M${cx} ${cy-r*0.6}v${r*1.2}" stroke="#555" stroke-width="1.5"/>`;}
+function koerper(w,col,shade){
+  let s=R(0,0,w,H,col,"#9a9a9a",'rx="3"')+R(0,0,w,30,shade,"none",'rx="3"')+R(0,H-30,w,30,shade,"none",'rx="3"');
+  s+=R(2,30,w-4,H-60,col,"#b5b5b5");
+  return s;
+}
+function polSchr(w,n){let s="";for(let i=0;i<n;i++){const cx=w/n*i+w/n/2;s+=schr(cx,15)+schr(cx,H-15);}return s;}
+function ls(o){
+  const n=o.pole||1,w=n*TE,alt=!!o.alt;
+  let s=koerper(w,alt?"#ece2cb":"#f7f7f4",alt?"#ddd1b4":"#e6e6e2")+polSchr(w,n);
+  s+=R(6,40,w-12,40,alt?"#6b5844":"#1c1c1c","#000",'rx="3"');
+  for(let i=1;i<n;i++)s+=`<line x1="${i*TE}" y1="40" x2="${i*TE}" y2="80" stroke="#555"/>`;
+  s+=TC(w/2,52,"I ON",6,'fill="#fff"')+TC(w/2,76,"O OFF",6,'fill="#bbb"');
+  s+=TC(w/2,96,`${o.ch}${o.in}`,13,'font-weight="bold"');
+  s+=R(w/2-16,100,21,11,"#fff","#222")+TC(w/2-5.5,108.5,o.icn,6.5)+R(w/2+7,100,10,11,"#fff","#222")+TC(w/2+12,108.5,o.kl,6.5);
+  s+=TC(w/2,118,"230/400 V~",5.5,'fill="#666"');
+  return {w,h:H,svg:s};
+}
+function rcd(o){
+  const n=o.pole===4?4:2,w=n*TE;
+  let s=koerper(w,"#f7f7f4","#e6e6e2")+polSchr(w,n);
+  s+=R(w-36,40,26,46,"#2f7fd1","#1b4f87",'rx="3"')+TC(w-23,56,"I",8,'fill="#fff"');
+  s+=R(10,40,20,13,"#222","#000",'rx="2"')+TC(20,50,"T",8,'fill="#fff" font-weight="bold"');
+  s+=T(10,70,`${o.in} A`,12,'font-weight="bold"')+T(10,84,`I<tspan font-size="6">Δn</tspan> ${o.idn}`,9);
+  s+=`<g transform="translate(10,90) scale(.8)">${typSymbol(o.typ)}</g>`+T(w-60,108,"RCD",8,'fill="#555"');
+  return {w,h:H,svg:s};
+}
+function spd(o){
+  const w=4*TE; let s=R(0,0,w,H,"#d32f2f","#8e1b1b",'rx="3"');
+  const lab=["L1","L2","L3","N"];
+  for(let i=0;i<4;i++){const x=i*TE; s+=schr(x+TE/2,15)+schr(x+TE/2,H-15)+R(x+4,30,TE-8,62,"#fafafa","#aaa",'rx="2"')+R(x+9,38,TE-18,12,o.status,"#444")+TC(x+TE/2,84,lab[i],8);}
+  s+=TC(w/2,108,`SPD Typ ${o.typ}`,12,'fill="#fff" font-weight="bold"')+TC(w/2,121,"U<tspan font-size='6'>c</tspan> 275 V",8,'fill="#fff"')+TC(w/2,132,o.daten,7.5,'fill="#fff"');
+  return {w,h:H,svg:s};
+}
+function sls(o){
+  const w=3*TE; let s=koerper(w,"#d9dcdf","#c5c9cd")+polSchr(w,3);
+  s+=R(8,40,w-16,38,"#3c3c3c","#000",'rx="3"')+TC(w/2,64,"SH-Schalter",8,'fill="#fff"');
+  s+=TC(w/2,98,`${o.ch} ${o.in} A`,15,'font-weight="bold"')+R(w/2-24,104,48,13,"#fff","#222")+TC(w/2,114,o.icn,8)+TC(w/2,126,"selektiv",7,'fill="#555"');
+  s+=`<circle cx="${w-9}" cy="36" r="4" fill="#c00"/>`;
+  return {w,h:H,svg:s};
+}
+function neozed(o){
+  const w=54; let s=koerper(w,"#dedfe0","#cbcdd0")+schr(w/2,15)+schr(w/2,H-15);
+  s+=`<circle cx="${w/2}" cy="64" r="21" fill="#b9bcc0" stroke="#666" stroke-width="2"/>`;
+  for(let a=0;a<12;a++){const r1=17,r2=21,an=a*Math.PI/6;s+=`<line x1="${w/2+r1*Math.cos(an)}" y1="${64+r1*Math.sin(an)}" x2="${w/2+r2*Math.cos(an)}" y2="${64+r2*Math.sin(an)}" stroke="#777"/>`;}
+  s+=`<circle cx="${w/2}" cy="64" r="8" fill="${KENN[o.in]||"#ccc"}" stroke="#333"/>`;
+  s+=TC(w/2,98,"D02",8)+TC(w/2,111,`${o.in} A`,12,'font-weight="bold"')+TC(w/2,121,"gG",8);
+  return {w,h:H,svg:s};
+}
+function diazed(o){
+  const w=76; let s=R(0,0,w,H,"#efe8d8","#8a7d60",'rx="4"')+schr(w/2,14)+schr(w/2,H-14);
+  s+=`<circle cx="${w/2}" cy="66" r="30" fill="#e3dccb" stroke="#7a6d50" stroke-width="3"/><circle cx="${w/2}" cy="66" r="21" fill="#f7f3ea" stroke="#aaa"/><circle cx="${w/2}" cy="66" r="9" fill="${KENN[o.in]}" stroke="#444"/>`;
+  s+=TC(w/2,110,"Schmelzsicherung",7.5)+TC(w/2,123,`DII ${o.in} A gG`,10,'font-weight="bold"');
+  return {w,h:H,svg:s};
+}
+function ehz(o){
+  const w=120,h=170; let s=R(0,0,w,h,"#eef1f4","#8a9099",'rx="6"')+R(0,0,w,26,"#dfe4ea","none",'rx="6"');
+  s+=TC(w/2,18,o.name,11,'font-weight="bold"')+R(10,34,w-20,30,"#a6c8e3","#557",'rx="3"');
+  s+=T(15,55,o.kwh,12,'font-family="Courier New,monospace" font-weight="bold"')+T(w-34,55,"kWh",8);
+  s+=`<circle cx="20" cy="80" r="3.5" fill="#ff3b3b"/>`+T(28,83,"10 000 imp/kWh",6.5,'fill="#555"');
+  s+=`<circle cx="${w/2}" cy="108" r="11" fill="#cfd5db" stroke="#8a9099"/>`+TC(w/2,135,"eHZ  3 × 230/400 V  5(60) A",6.5,'fill="#555"')+TC(w/2,155,o.nr,7,'fill="#777"');
+  return {w,h,svg:s};
+}
+function nKlemme(x,y,w,nr){let s=R(x,y,w,26,"#2c6fd1","#16397f",'rx="3"')+R(x,y+26,w,16,"#f4f4f4","#bbb");for(let i=0;i<Math.floor(w/22);i++)s+=schr(x+12+i*22,y+13,5);if(nr)s+=R(x+w/2-12,y+29,24,11,"#f6e600","#999")+TC(x+w/2,y+38,nr,9,'font-weight="bold"');return s;}
+function peSchiene(x,y,w){let s=R(x,y,w,24,"#3aa64a","#1b6b2c",'rx="3"')+R(x,y+24,w,16,"#f2d000","#a08a00");for(let i=0;i<Math.floor(w/26);i++)s+=schr(x+13+i*26,y+12,5);return s;}
+function hauptKl(x,y){const c=["#7b4a1e","#222","#8d8d8d","#2a5bd7","#3aa64a"];let s="";c.forEach((f,i)=>{const xx=x+i*36;s+=R(xx,y,34,74,f,"#111",'rx="3"');for(let r=0;r<4;r++)for(let k=0;k<2;k++)s+=`<circle cx="${xx+10+k*14}" cy="${y+12+r*16}" r="4.5" fill="#eee" stroke="#555"/>`;});return s;}
+function kamm(x,y,w){return R(x,y+H-24,w,14,"#5a5a5a","#222",'rx="2" opacity=".9"');}
+
+/* ---------- Zählerschrank ---------- */
+scr("d_zs",{t:"Zählerschrank",p:"s_tech",b:1,svg:"0 0 1240 930",draw(){
+  let s=`<defs><pattern id="loch" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#9aa0a6"/></pattern></defs>`;
+  s+=R(15,15,1210,885,"#e9e9e6","#999",'rx="10" stroke-width="3"');
+  const fx=[35,320,605],fw=275,name=["Werkstatt","Büro OG","Wohnung DG"],ziel=["UV Werkstatt","UV Büro OG","UV Wohnung DG"],kwh=["031 842,6","008 120,3","054 377,9"];
+  // gemeinsame Sammelschienen im NAR
+  const by=[650,674,698,722,746], bl=["L1","L2","L3","N","PE"];
+  for(let f=0;f<3;f++){const x0=fx[f];
+    s+=R(x0,30,fw,850,"#f3f3f1","#b3b3b3",'rx="4"')+T(x0+8,50,`Zählerfeld ${f+1} – ${name[f]}`,13.5,'font-weight="bold"');
+    // AAR
+    s+=R(x0+6,58,fw-12,205,"#e4e5e2","#bbb")+T(x0+12,74,"AAR",11,'font-weight="bold" fill="#666"');
+    s+=hutschiene(x0+14,82,fw-28);
+    for(let i=0;i<3;i++) s+=dev(neozed,{in:63},x0+(fw-178)/2+i*62,82);
+    ["#7b4a1e","#222","#8d8d8d"].forEach((c,i)=>s+=L(`${x0+(fw-178)/2+27+i*62},232 ${x0+(fw-178)/2+27+i*62},246`,c,5));
+    s+=T(x0+12,258,`Abgang 5 × 16 mm² → ${ziel[f]}`,11);
+    // Zaehlerplatz
+    s+=R(x0+6,272,fw-12,290,"#e4e5e2","#bbb")+T(x0+12,288,"Zählerplatz",11,'font-weight="bold" fill="#666"');
+    s+=R(x0+fw/2-58,296,116,250,"#c9ced3","#8f969c",'rx="4"')+R(x0+fw/2-6,300,12,240,"#b0b6bc","none");
+    s+=dev(ehz,{name:`Zähler ${f+1}`,kwh:kwh[f],nr:`1ESY 1160 4${f}87 21`},x0+fw/2-60,336);
+    // NAR
+    s+=R(x0+6,576,fw-12,296,"#e4e5e2","#bbb")+T(x0+12,592,"NAR",11,'font-weight="bold" fill="#666"')+`<circle cx="${x0+fw-18}" cy="588" r="5" fill="#c00"/>`+T(x0+fw-78,592,"plombiert",9,'fill="#a00"');
+  }
+  by.forEach((y,i)=>{s+=R(48,y,820,12,"#c87533","#7a4518",'rx="2"')+T(22,y+10,bl[i],10,'font-weight="bold"');});
+  for(let f=0;f<3;f++){const x0=fx[f];
+    const sx = f===0? x0+150 : x0+14;
+    s+=dev(sls,{ch:"E",in:63,icn:"25000"},sx,622)+T(sx,800,"-F1 SH-Schalter",11,'font-weight="bold"');
+    if(f===1) s+=dev(spd,{typ:"2",status:"#e00000",daten:"I<tspan font-size='6'>n</tspan> 20 kA  I<tspan font-size='6'>max</tspan> 40 kA"},x0+126,622)+T(x0+126,800,"-F2 SPD (für alle Zählerfelder)",11,'font-weight="bold"');
+  }
+  ["#7b4a1e","#222","#8d8d8d","#2a5bd7"].forEach((c,i)=>s+=L(`${70+i*16},900 ${70+i*16},${by[i]+12}`,c,6));
+  s+=GY(`${134},900 ${134},${by[4]+12}`,6);
+  s+=T(150,858,"Einspeisung",10,'fill="#555"');
+  s+=T(150,918,"Hauptleitung NYY-J 5 × 16 mm² vom HAK",13);
+  // Verteilerfeld
+  const vx=890; s+=R(vx,30,320,850,"#f3f3f1","#b3b3b3",'rx="4"')+T(vx+10,50,"Verteilerfeld (hinter Zähler 1)",13.5,'font-weight="bold"');
+  s+=nKlemme(vx+12,62,140,"1")+peSchiene(vx+166,62,140);
+  s+=hutschiene(vx+10,140,300);
+  s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3",pole:3},vx+24,140)+devText(vx+24,140,108,"-F10",["Formatkreissäge","CEE 16 A","NYM-J 5 × 2,5 mm²"]);
+  s+=dev(ls,{ch:"C",in:16,icn:"6000",kl:"3",pole:3},vx+178,140)+devText(vx+178,140,108,"-F11",["Absauganlage","CEE 16 A","NYM-J 5 × 2,5 mm²"]);
+  s+=hutschiene(vx+10,400,300);
+  s+=dev(rcd,{in:40,idn:"0,03 A",typ:"A",pole:4},vx+14,400)+devText(vx+14,400,144,"-Q1",["RCD Steckdosen","Werkstatt"]);
+  s+=dev(ls,{ch:"B",in:10,icn:"6000",kl:"3"},vx+180,400)+devText(vx+180,400,36,"-F12",["Licht"]);
+  s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3"},vx+246,400)+devText(vx+246,400,36,"-F13",["Steckd."]);
+  s+=R(vx+10,650,300,220,"url(#loch)","#8f969c")+R(vx+10,650,300,220,"none","#8f969c")+TC(vx+160,770,"APZ",34,'font-weight="bold" fill="#6b7178"');
+  return s;}});
+
+/* ---------- Unterverteilung Buero (modern) ---------- */
+scr("d_uv_og",{t:"Unterverteilung Büro",p:"s_buero",b:3,svg:"0 0 900 600",draw(){
+  let s=R(20,20,860,560,"#f2f2f0","#999",'rx="10" stroke-width="3"');
+  const LC=["#7b4a1e","#222","#8d8d8d","#2a5bd7"];
+  // Leitungen zuerst (liegen hinter den Geraeten)
+  LC.forEach((c,i)=>s+=L(`${338+i*36},114 ${338+i*36},${150+i*12} ${78+i*36},${150+i*12} ${78+i*36},275`,c,5));
+  s+=GY("482,114 482,134 860,134 860,527 840,527",5);
+  ["#7b4a1e","#222","#8d8d8d","#2a5bd7"].forEach((c,i)=>s+=L(`${338+i*36},20 ${338+i*36},40`,c,6)); s+=GY("482,20 482,40",6);
+  s+=L("186,395 186,450 40,450 40,58 60,58","#2a5bd7",5);
+  // Klemmen
+  s+=nKlemme(60,36,220,"1")+hauptKl(320,40)+T(520,62,"Zuleitung NYY-J 5 × 16 mm²",13)+T(520,78,"von Zähler 2",13)+T(510,108,"Hauptklemmen",11,'fill="#555"');
+  // eine Hutschiene: RCD + F1..F6 mit Kammschiene
+  s+=hutschiene(40,260,820);
+  s+=dev(rcd,{in:40,idn:"0,03 A",typ:"AC",pole:4},60,260)+devText(60,260,144,"-Q1",["RCD für alle","Stromkreise"]);
+  for(let i=0;i<6;i++){const x=210+i*TE; s+=dev(ls,{ch:"B",in:16,icn:"6000",kl:"3"},x,260)+TC(x+TE/2,252,"-F"+(i+1),11,'font-weight="bold" paint-order="stroke" stroke="#f2f2f0" stroke-width="5"');}
+  s+=kamm(60,260,366);
+  const ab=["-F1  Arbeitsplätze 1 und 2","-F2  Arbeitsplätze 3 und 4","-F3  Arbeitsplätze 5 und 6","-F4  Arbeitsplätze 7 und 8","-F5  Server","-F6  Dachterrasse, Licht"];
+  s+=R(470,300,300,ab.length*20+40,"#fff","#bbb",'rx="4"');
+  ab.forEach((t,i)=>s+=T(482,322+i*20,t,12));
+  s+=T(482,322+6*20+12,"Abgänge: NYM-J 3 × 2,5 mm²",12,'fill="#555"');
+  s+=peSchiene(60,515,780);
+  return s;}});
+
+/* ---------- Unterverteilung Wohnung (alt) ---------- */
+scr("d_uv_dg",{t:"Unterverteilung Wohnung",p:"s_wohn",b:2,svg:"0 0 920 560",draw(){
+  let s=R(20,20,880,520,"#e9e2d2","#8a7d60",'rx="6" stroke-width="4"')+R(34,34,852,492,"#f3eee2","#b3a789");
+  s+=T(50,58,"Zuleitung NYM-J 5 × 16 mm² von Zähler 3",13);
+  s+=L("880,72 112,72 112,135 98,135 98,145","#7b4a1e",5)+L("258,72 258,135 244,135 244,145","#7b4a1e",5)+L("880,80 404,80 404,135 390,135 390,145","#222",5)+L("550,80 550,135 536,135 536,145","#222",5)+L("880,88 722,88 722,135 702,135 702,145","#8d8d8d",5);
+  s+=hutschiene(40,130,840);
+  const d=[[ls,{ch:"B",in:16,icn:"3000",kl:"2",alt:true},"-F1",["Steckdosen","Wohnzimmer","NYIF 2 × 1,5"]],[ls,{ch:"B",in:16,icn:"3000",kl:"2",alt:true},"-F2",["Steckdosen","Schlafz./Balkon","NYM-J 3 × 1,5"]],[ls,{ch:"C",in:16,icn:"6000",kl:"3"},"-F3",["Steckdosen","Küche","NYM-J 3 × 2,5"]],[ls,{ch:"B",in:10,icn:"3000",kl:"2",alt:true},"-F4",["Licht","Wohnen","NYM-J 3 × 1,5"]],[diazed,{in:25},"-F5",["Licht","Flur/Bad","NYM-J 3 × 1,5"]]];
+  let x=80; d.forEach(e=>{const w=e[0](e[1]).w; s+=dev(e[0],e[1],x,130)+devText(x,130,w,e[2],e[3]); x+=w+110;});
+  s+=T(60,438,"N",13,'font-weight="bold"')+R(80,426,300,16,"#2a5bd7","#16397f")+T(440,438,"PE",13,'font-weight="bold"')+R(470,426,300,16,"#2e9e44","#1b6b2c");
+  for(let i=0;i<10;i++){s+=schr(95+i*29,434,4.5)+schr(485+i*29,434,4.5);}
+  s+=T(60,490,"Leitungen: Querschnitte stehen unter den Geräten.",12,'fill="#555"');
+  return s;}});
+
+/* ---------- CEE-Steckdose ---------- */
+function ceeBild(titel,zul){
+  let s=R(0,0,700,660,"#efe8dc","none")+R(380,110,140,330,"#dadad6","#999",'rx="6"');
+  s+=L("450,0 450,110","#555",9);
+  s+=`<path d="M220 150 Q220 90 330 90 Q440 90 440 150 L440 470 Q440 520 330 520 Q220 520 220 470 Z" fill="#d42a2a" stroke="#8e1b1b" stroke-width="3"/>`;
+  s+=`<path d="M235 160 Q240 110 330 108" fill="none" stroke="#f07a7a" stroke-width="6" opacity=".5"/>`;
+  s+=T(250,230,"16 A CEE",22,'font-weight="bold" fill="#fff" opacity=".85"');
+  s+=R(255,330,150,190,"#c62424","#7a1111",'rx="22"')+R(300,300,60,95,"#b51f1f","#7a1111",'rx="8"')+R(312,312,36,60,"#d84040","none",'rx="6"');
+  s+=R(270,455,120,55,"#fff","#555",'rx="3"')+TC(330,474,"16 A  6h",12,'font-weight="bold"')+TC(330,489,"400 V~  3P+N+PE",10)+TC(330,503,"IP44",10,'font-weight="bold"');
+  s+=TC(350,580,titel,16,'font-weight="bold"')+TC(350,606,zul,14);
+  return s;
+}
+scr("d_cee",{t:"CEE-Steckdose Kreissäge",p:"s_werk",b:1,svg:"0 0 700 660",draw(){return ceeBild("CEE-Steckdose für die Formatkreissäge","Zuleitung NYM-J 5 × 2,5 mm² vom Zählerschrank, -F10");}});
+scr("d_cee2",{t:"CEE-Steckdose Absauganlage",p:"s_werk",b:1,svg:"0 0 700 660",draw(){return ceeBild("CEE-Steckdose für die Absauganlage","Zuleitung NYM-J 5 × 2,5 mm² vom Zählerschrank, -F11");}});
+function devText(x,y,w,bmk,unten){let s=TC(x+w/2,y-8,bmk,12,'font-weight="bold" paint-order="stroke" stroke="#f3eee2" stroke-width="5"');(unten||[]).forEach((t,i)=>s+=TC(x+w/2,y+H+15+i*13,t,10.5));return s;}
+
+scr("s_werk",{t:"Werkstatt",p:"haus",b:1,svg:"0 0 1000 620",draw(){
+  let s=R(0,0,1000,620,"#efe8dc","none")+R(0,500,1000,120,"#c9b48f","none");
+  const cee=(go,x,y)=>hs(go,x,y,80,80,R(x+10,y+10,60,60,"#d32f2f","#7a1111",'rx="8"')+`<circle cx="${x+40}" cy="${y+40}" r="18" fill="#a11" stroke="#fff" stroke-width="2"/>`,x+76,y+6);
+  // Kreissaege
+  s+=L("120,0 120,170","#555",6)+cee("d_cee",80,170)+L("120,240 120,330 250,330 250,420","#222",5);
+  s+=hs("d_saege",180,300,420,210,R(200,380,380,30,"#7b8c99","#3c4a55")+R(230,410,40,90,"#4c5a66","#222")+R(510,410,40,90,"#4c5a66","#222")+R(180,360,140,20,"#9aa7b1","#3c4a55")+`<path d="M400 380 A40 40 0 0 1 480 380" fill="#bbb" stroke="#555" stroke-width="3"/>`+R(380,420,120,70,"#5a6b78","#222")+TC(440,460,"FK 3200",14,'fill="#fff" font-weight="bold"'));
+  s+=TC(390,540,"Formatkreissäge",15,'font-weight="bold"');
+  // Absauganlage mit eigener CEE-Dose
+  s+=L("915,0 915,230","#555",6)+cee("d_cee2",875,230)+L("915,300 915,430 835,430","#222",5);
+  s+=hs("d_absaug",680,280,170,230,`<ellipse cx="765" cy="300" rx="70" ry="18" fill="#3e8e41"/>`+R(695,300,140,190,"#3e8e41","#1f5a22")+`<ellipse cx="765" cy="490" rx="70" ry="18" fill="#2f6f32"/>`+L("695,340 600,340 560,380","#888",14));
+  s+=TC(765,540,"Absauganlage",15,'font-weight="bold"');
+  // Notiz
+  s+=hs("d_notiz_werk",700,50,140,120,`<g transform="rotate(4 770 110)">${R(710,60,120,100,"#fff7a8","#c9b94a")}${TC(770,100,"Notiz",16,'font-family="Comic Sans MS,cursive"')}${TC(770,125,"vom Kunden",13,'font-family="Comic Sans MS,cursive"')}</g>`);
+  return s;}});
+
+function hutschiene(x,y,w){const yy=y+H/2-14;let s=R(x,yy,w,28,"#c3c8cd","#8a9197",'rx="1"')+R(x,yy+5,w,18,"#d9dde1","#9aa1a7");for(let i=x+20;i<x+w-20;i+=50)s+=R(i,yy+10,22,8,"#8f969c","none",'rx="4"');return s;}
+
+render();
+</script>
+<div id="versionsstempel" style="position:fixed;top:3px;right:6px;font:10px/1.2 system-ui,sans-serif;color:#9aa3b0;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;z-index:9999;pointer-events:none">Blender, erstellt mit Claude, am 14.12.2026, 21:45 Uhr</div>
+</body></html>
