@@ -52,7 +52,7 @@ button:disabled{opacity:.4}
 .lpanel .v{color:#444}
 .schloss{font-size:13px}
 @media (max-width:700px){header h1{font-size:15px}button{padding:7px 10px;font-size:14px}}
-</style><meta name="version" content="Blender, erstellt mit Claude, am 14.12.2026, 22:35 Uhr"></head>
+</style><meta name="version" content="Blender, erstellt mit Claude, am 14.12.2026, 22:40 Uhr"></head>
 <body>
 <header><h1>Prüfauftrag Holzmann</h1><div class="crumb" id="crumb"></div>
 <button id="btnZurueck" onclick="zurueck()">◀ Zurück</button>
@@ -531,10 +531,10 @@ scr("d_zs",{t:"Zählerschrank",p:"s_tech",b:1,svg:"0 0 1240 930",draw(){
     s+=R(x0,30,fw,850,"#f3f3f1","#b3b3b3",'rx="4"')+T(x0+8,50,`Zählerfeld ${f+1} – ${name[f]}`,13.5,'font-weight="bold"');
     // AAR
     s+=R(x0+6,58,fw-12,205,"#e4e5e2","#bbb")+T(x0+12,74,"AAR",11,'font-weight="bold" fill="#666"');
-    s+=hutschiene(x0+14,82,fw-28);
-    for(let i=0;i<3;i++) s+=dev(neozed,{in:63},x0+(fw-178)/2+i*62,82);
-    ["#7b4a1e","#222","#8d8d8d"].forEach((c,i)=>s+=L(`${x0+(fw-178)/2+27+i*62},232 ${x0+(fw-178)/2+27+i*62},246`,c,5));
-    s+=T(x0+12,258,`Abgang 5 × 16 mm² → ${ziel[f]}`,11);
+    s+=hutschiene(x0+14,106,fw-28);
+    for(let i=0;i<3;i++) s+=dev(neozed,{in:63},x0+(fw-178)/2+i*62,106);
+    ["#7b4a1e","#222","#8d8d8d"].forEach((c,i)=>s+=L(`${x0+(fw-178)/2+27+i*62},94 ${x0+(fw-178)/2+27+i*62},108`,c,5));
+    s+=T(x0+48,74,`Abgang 5 × 16 mm² → ${ziel[f]}`,11);
     // Zaehlerplatz
     s+=R(x0+6,272,fw-12,290,"#e4e5e2","#bbb")+T(x0+12,288,"Zählerplatz",11,'font-weight="bold" fill="#666"');
     s+=R(x0+fw/2-58,296,116,250,"#c9ced3","#8f969c",'rx="4"')+R(x0+fw/2-6,300,12,240,"#b0b6bc","none");
@@ -636,5 +636,5 @@ function hutschiene(x,y,w){const yy=y+H/2-14;let s=R(x,yy,w,28,"#c3c8cd","#8a919
 
 render();
 </script>
-<div id="versionsstempel" style="position:fixed;top:3px;right:6px;font:10px/1.2 system-ui,sans-serif;color:#9aa3b0;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;z-index:9999;pointer-events:none">Blender, erstellt mit Claude, am 14.12.2026, 22:35 Uhr</div>
+<div id="versionsstempel" style="position:fixed;top:3px;right:6px;font:10px/1.2 system-ui,sans-serif;color:#9aa3b0;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;z-index:9999;pointer-events:none">Blender, erstellt mit Claude, am 14.12.2026, 22:40 Uhr</div>
 </body></html>
