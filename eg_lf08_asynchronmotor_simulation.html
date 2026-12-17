@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="Blender, erstellt mit Claude, am 17.12.2026, 09:45 Uhr">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asynchronmaschine – Drehfeld und Käfigläufer in Zeitlupe</title>
+<style>
+  :root { --blau:#1F4E79; --rand:#d0d7e2; --text:#1b2430; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:#f4f6f9; color:var(--text); }
+  header { background:var(--blau); color:#fff; padding:10px 18px; }
+  header h1 { font-size:20px; margin:0; }
+  header p { margin:3px 0 0; font-size:13px; opacity:.85; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:16px; max-width:1180px; margin:0 auto; }
+  .karte { background:#fff; border:1px solid var(--rand); border-radius:8px; padding:12px; }
+  #links { flex:1 1 520px; }
+  #rechts { flex:1 1 380px; display:flex; flex-direction:column; gap:12px; }
+  canvas { width:100%; height:auto; display:block; }
+  h2 { font-size:15px; margin:0 0 8px; color:var(--blau); border-bottom:2px solid var(--blau); padding-bottom:3px; }
+  .knoepfe { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  button { font:inherit; font-size:14px; padding:7px 14px; border-radius:6px; border:1px solid var(--blau);
+           background:#fff; color:var(--blau); cursor:pointer; }
+  button.haupt { background:var(--blau); color:#fff; min-width:110px; }
+  button:hover { filter:brightness(.95); }
+  label { font-size:14px; display:flex; align-items:center; gap:6px; margin:4px 0; }
+  input[type=range] { flex:1; }
+  .werte { font-size:14px; line-height:1.6; background:#eef3f9; border-radius:6px; padding:6px 10px; margin-top:8px; }
+  .werte b { color:var(--blau); }
+  ul { margin:0; padding-left:18px; font-size:14px; line-height:1.45; }
+  li { margin-bottom:4px; }
+  .legende { font-size:13px; color:#444; margin-top:6px; }
+  .stempel { position:fixed; top:3px; right:6px; font:10px/1.2 system-ui,sans-serif; color:#9aa3b0; background:rgba(255,255,255,.8); padding:1px 5px; border-radius:3px; z-index:9999; pointer-events:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Asynchronmaschine – Drehfeld und Käfigläufer</h1>
+  <p id="untertitel">50 Hz in Zeitlupe · Polpaarzahl p = 1</p>
+</header>
+
+<main>
+  <section id="links" class="karte">
+    <canvas id="maschine" width="680" height="680"></canvas>
+    <div class="legende">
+      <b style="color:#1f6fd1">Blauer Pfeil = Drehfeld (Summe)</b> · <span id="drehtext">Drehrichtung im Uhrzeigersinn ↻ (Rechtslauf)</span><br>
+      Pfeile an den Anschlüssen = Stromrichtung (positiver Strom fließt bei 1 hinein und bei 2 heraus). Je größer der Strom, desto größer die Pfeile und desto kräftiger leuchtet die Spule.
+    </div>
+  </section>
+
+  <section id="rechts">
+    <div class="karte">
+      <h2>Bedienung</h2>
+      <div class="knoepfe">
+        <button id="btnStart" class="haupt">▶ Start</button>
+        <button id="btnSchritt" title="Zeit um 1/12 Periode weiter (30°)">Schritt +30°</button>
+        <button id="btnNull">Zurück auf 0</button>
+      </div>
+      <div class="knoepfe">
+        <button id="btnTausch" title="Zwei Außenleiter tauschen: L1 und L3">⇄ L1 und L3 tauschen</button>
+        <span id="anschluss" style="font-size:13px;align-self:center"></span>
+      </div>
+      <label>Langsam
+        <input id="tempo" type="range" min="3" max="20" step="1" value="8">
+        schnell?
+      </label>
+      <div style="font-size:14px;margin:6px 0 4px;display:flex;gap:16px;align-items:center">
+        <b style="color:#1F4E79">Polpaarzahl:</b>
+        <label style="margin:0"><input type="radio" name="pp" value="1" checked> p = 1 (2 Pole)</label>
+        <label style="margin:0"><input type="radio" name="pp" value="2"> p = 2 (4 Pole)</label>
+      </div>
+      <label><input id="chkEinzel" type="checkbox"> Felder der einzelnen Spulen zeigen</label>
+      <label><input id="chkPfeil" type="checkbox" checked> Drehfeld-Pfeil (Summe) zeigen</label>
+      <label><input id="chkLaeufer" type="checkbox" checked> Käfigläufer zeigen</label>
+      <label><input id="chkLpole" type="checkbox"> Pole des Läufers zeigen (durch Induktion)</label>
+      <label id="schlupfLabel">Schlupf
+        <input id="schlupf" type="range" min="0" max="100" step="1" value="10">
+      </label>
+      <div style="font-size:12px;color:#5d6875;margin:-2px 0 4px">In echt bei Nennlast etwa 2–8 %. Hier größer einstellbar, damit man das Zurückbleiben sieht. 100 % = Läufer steht (Anlauf). 0 % = Gedankenexperiment: Es wird nichts induziert.</div>
+      <div class="werte" id="werte"></div>
+    </div>
+
+    <div class="karte">
+      <h2>Ströme in den drei Spulen</h2>
+      <canvas id="diagramm" width="420" height="225"></canvas>
+    </div>
+
+    <div class="karte">
+      <h2>Kurz erklärt</h2>
+      <ul>
+        <li>Drei Spulen (U, V, W) sind um 120° versetzt. Fließt Drehstrom hindurch, entsteht ein Magnetfeld, das sich dreht: das <b>Drehfeld</b>.</li>
+        <li>Der Läufer ist ein <b>Käfigläufer</b>: Stäbe, die an beiden Enden kurzgeschlossen sind. Kein Magnet, keine Spule.</li>
+        <li>Das Drehfeld „schneidet“ die Stäbe und <b>induziert</b> Spannungen. Es fließen Ströme, der Läufer wird magnetisch und wird mitgezogen.</li>
+        <li>Der Läufer dreht <b>etwas langsamer</b> als das Drehfeld (Schlupf). Bei gleicher Drehzahl würde nichts mehr induziert – kein Strom, keine Kraft. Deshalb: <b>asynchron</b>.</li>
+        <li>Mehr Last → mehr Schlupf → größere Läuferströme → größeres Drehmoment.</li>
+        <li>Werden <b>zwei Außenleiter getauscht</b> (z. B. L1 und L3), ändert sich die Reihenfolge der Ströme in den Spulen. Das Drehfeld und der Läufer drehen dann <b>andersherum</b>.</li>
+        <li>Bei <b>p = 2</b> hat das Drehfeld vier Pole und dreht nur mit 1500 min⁻¹.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<div class="stempel">Blender, erstellt mit Claude, am 17.12.2026, 09:45 Uhr</div>
+
+<script>
+(() => {
+  // ---------- Grundgrößen ----------
+  const f = 50, T = 1 / f;                 // 50 Hz, Periode 20 ms
+  const DEG = Math.PI / 180;
+  const PHASEN = [
+    { name: "U", farbe: "#1f77b4", achse: 90  },  // Lage der Spule (mathematischer Winkel), wie Arbeitsblatt
+    { name: "V", farbe: "#e08e0b", achse: -30 },
+    { name: "W", farbe: "#2e8b57", achse: 210 },
+  ];
+  const ROT_N = "#d62f2a", GRUEN_S = "#2e9a46", BLAU_FELD = "#1f6fd1";
+
+  // Anschluss: Spule k (U, V, W) liegt an Außenleiter NETZ[k] (0 = L1, 1 = L2, 2 = L3); Spulenenden an N (Stern)
+  let NETZ = [0, 1, 2];
+  const dir = () => NETZ[0] === 0 ? 1 : -1;      // 1 = Rechtslauf (Uhrzeigersinn), -1 = Linkslauf
+  const LFARBE = ["#8B4513", "#111111", "#7a7f87"], NFARBE = "#1f5fd1";
+  let tSim = 0;            // simulierte Zeit in s
+  let laeuft = false;
+  let rho = 0;             // Winkel des Läufers (mechanisch, Grad)
+  const schlupf = () => Number(document.getElementById("schlupf").value) / 100;
+  function zeitWeiter(dts) {
+    tSim += dts;
+    rho += -dir() * 360 * dts / T / polpaare() * (1 - schlupf());   // mit dem Drehfeld, um s langsamer
+  }
+  let letzte = null;
+
+  const $ = id => document.getElementById(id);
+  const tempo = $("tempo");
+  const tempoLabel = tempo.parentElement;
+
+  // Strom der Phase k (Sinus, U beginnt bei 0)
+  const strom = (k, t) => Math.sin(2 * Math.PI * f * t - NETZ[k] * 120 * DEG);   // Strom des Außenleiters, an dem die Spule liegt
+  // elektrischer Winkel des Drehfelds: Rechtslauf bei t = 0 nach links, im Uhrzeigersinn;
+  // nach dem Tausch L1/L3 bei t = 0 bei 120°, gegen den Uhrzeigersinn
+  const feldWinkel = t => dir() === 1 ? (180 - (t / T) * 360) : (120 + (t / T) * 360);
+  const polpaare = () => Number(document.querySelector("input[name=pp]:checked").value);
+
+  // ---------- HiDPI ----------
+  function vorbereiten(cv) {
+    const w = cv.width, h = cv.height, r = window.devicePixelRatio || 1;
+    cv.width = w * r; cv.height = h * r;
+    const ctx = cv.getContext("2d"); ctx.scale(r, r);
+    return { ctx, w, h };
+  }
+  const M = vorbereiten($("maschine"));
+  const D = vorbereiten($("diagramm"));
+
+  const pol = (cx, cy, r, gradMath) => [cx + r * Math.cos(gradMath * DEG), cy - r * Math.sin(gradMath * DEG)];
+
+  // ---------- Maschine zeichnen ----------
+  function pfeil(ctx, cx, cy, laenge, wink, farbe, dicke) {
+    if (Math.abs(laenge) < 10) return;
+    if (laenge < 0) { laenge = -laenge; wink += 180; }
+    const [x2, y2] = pol(cx, cy, laenge, wink);
+    const a = -wink * DEG, k = dicke * 2.6;
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = dicke; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(x2 - k * Math.cos(a), y2 - k * Math.sin(a)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2 + 2 * Math.cos(a), y2 + 2 * Math.sin(a));
+    ctx.lineTo(x2 - 1.4 * k * Math.cos(a) - 0.8 * k * Math.sin(a), y2 - 1.4 * k * Math.sin(a) + 0.8 * k * Math.cos(a));
+    ctx.lineTo(x2 - 1.4 * k * Math.cos(a) + 0.8 * k * Math.sin(a), y2 - 1.4 * k * Math.sin(a) - 0.8 * k * Math.cos(a));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function zeichneMaschine() {
+    const { ctx, w, h } = M;
+    const cx = w / 2, cy = h / 2;
+    const R_AUSSEN = 232, R_BOHRUNG = 165, R_SPULE = 198, R_LAEUFER = 120;
+    ctx.clearRect(0, 0, w, h);
+
+    // Stator (Blechpaket)
+    ctx.beginPath();
+    ctx.arc(cx, cy, R_AUSSEN, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, R_BOHRUNG, 0, 2 * Math.PI, true);
+    ctx.fillStyle = "#c9ced6"; ctx.fill("evenodd");
+    ctx.lineWidth = 3; ctx.strokeStyle = "#3d434c";
+    ctx.beginPath(); ctx.arc(cx, cy, R_AUSSEN, 0, 2 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R_BOHRUNG, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#5d6875"; ctx.font = "13px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("Ständer (Stator)", 14, 22);
+
+    const pp = polpaare();
+    const phiEl = feldWinkel(tSim);
+    const phi = phiEl / pp;                 // mechanischer Winkel des Drehfelds
+
+    // Pole des Stator-Drehfelds an der Bohrung: S dort, wohin das Feld zeigt
+    const breite = 45 / pp;
+    const polBand = (mitte, farbe, buchst) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_BOHRUNG - 2, -(mitte + breite) * DEG, -(mitte - breite) * DEG);
+      ctx.arc(cx, cy, R_BOHRUNG - 12, -(mitte - breite) * DEG, -(mitte + breite) * DEG, true);
+      ctx.closePath();
+      ctx.fillStyle = farbe; ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1;
+      const [x, y] = pol(cx, cy, R_BOHRUNG - 26, mitte);
+      ctx.fillStyle = farbe; ctx.font = "bold 17px Segoe UI, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(buchst, x, y);
+    };
+    for (let j = 0; j < 2 * pp; j++) {
+      const sued = j % 2 === 0;
+      polBand(phi + j * 180 / pp, sued ? GRUEN_S : ROT_N, sued ? "S" : "N");
+    }
+
+    // Spulen wie auf dem Arbeitsblatt (p = 1: drei Spulen um 120° versetzt; p = 2: je Strang zwei Spulen)
+    const rund = (x, y, bw, bh, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y); ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+      ctx.lineTo(x + bw, y + bh - r); ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh);
+      ctx.lineTo(x + r, y + bh); ctx.quadraticCurveTo(x, y + bh, x, y + bh - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    };
+    // Pfeilspitze im lokalen Koordinatensystem der Spule (x radial nach außen)
+    const spitze = (x, y, nachInnen, g, farbe) => {
+      const d = nachInnen ? -1 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x + d * g, y);
+      ctx.lineTo(x - d * g * 0.7, y - g * 0.8);
+      ctx.lineTo(x - d * g * 0.7, y + g * 0.8);
+      ctx.closePath(); ctx.fillStyle = farbe; ctx.fill();
+    };
+    const spule = (ph, wm, strich, i) => {
+      const m = Math.abs(i);
+      const R = R_SPULE, Y = 17;              // Abstand der Anschlüsse von der Spulenmitte
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-wm * DEG);
+
+      // Spule als Wicklung um einen Polkern (lokal: x radial nach außen, y tangential).
+      // Vorderseite der Windungen (zum Betrachter) voll, Rückseite blass gestrichelt.
+      // Positiver Strom: hinein bei 1, auf der Vorderseite von Seite 1 (y < 0) nach Seite 2 (y > 0)
+      // → Feld im Kern radial nach außen (rechte Hand).
+      const XA = R + 22, XI = R - 24, H = 22, N = 5, P = (XA - XI) / (N + 0.5);
+      // Polkern
+      ctx.save();
+      ctx.shadowColor = ph.farbe; ctx.shadowBlur = 22 * m;
+      rund(R - 30, -15, 60, 30, 4); ctx.fillStyle = "#e3e6ea"; ctx.fill();
+      ctx.restore();
+      rund(R - 30, -15, 60, 30, 4);
+      ctx.fillStyle = ph.farbe; ctx.globalAlpha = 0.10 + 0.30 * m; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "#8a929c"; ctx.stroke();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // Rückseite (hinter dem Kern)
+      ctx.strokeStyle = ph.farbe; ctx.lineWidth = 2; ctx.globalAlpha = 0.35; ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      for (let n = 0; n < N; n++) { const x = XA - n * P; ctx.moveTo(x - P / 2, H); ctx.lineTo(x - P, -H); }
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // Zuleitung 1 außen links, Vorderseite der Windungen, Rückleitung zu 2
+      ctx.globalAlpha = 0.55 + 0.45 * m; ctx.lineWidth = 3.2; ctx.strokeStyle = ph.farbe;
+      ctx.beginPath();
+      ctx.moveTo(R + 64, -Y); ctx.lineTo(XA + 8, -Y); ctx.lineTo(XA, -H);
+      for (let n = 0; n <= N; n++) { const x = XA - n * P; ctx.moveTo(x, -H); ctx.lineTo(x - P / 2, H); }
+      const xe = XA - N * P - P / 2;           // Ende der letzten Windung innen, Seite 2
+      ctx.moveTo(xe, H); ctx.lineTo(xe, H + 6); ctx.lineTo(XA + 8, H + 6); ctx.lineTo(R + 64, Y);
+      ctx.stroke(); ctx.globalAlpha = 1;
+      [-Y, Y].forEach(y => {
+        ctx.beginPath(); ctx.arc(R + 68, y, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ph.farbe; ctx.stroke();
+      });
+      // Stromrichtung an den Anschlüssen: i > 0 → bei 1 hinein, bei 2 heraus
+      if (m > 0.08) {
+        const g = 5 + 6 * m;
+        ctx.globalAlpha = 0.35 + 0.65 * m;
+        spitze(R + 50, -Y, i > 0, g, ph.farbe);   // Anschluss 1
+        spitze(R + 50,  Y, i < 0, g, ph.farbe);   // Anschluss 2
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+
+      // Beschriftung: Anschluss 1 gegen den Uhrzeigersinn, Anschluss 2 im Uhrzeigersinn
+      ctx.fillStyle = ph.farbe; ctx.font = "bold 16px Segoe UI, Arial";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      [[1, 90], [2, -90]].forEach(([nr, seite]) => {
+        const [x0, y0] = pol(cx, cy, R + 84, wm);
+        const ox = 38 * Math.cos((wm + seite) * DEG), oy = -38 * Math.sin((wm + seite) * DEG);
+        ctx.fillText(ph.name + nr + strich, x0 + ox, y0 + oy);
+      });
+      // Außenleiter an Anschluss 1 (erste Spule des Strangs), N an Anschluss 2 (letzte Spule)
+      const pp_ = polpaare(), kk = PHASEN.indexOf(ph);
+      const zeige = [];
+      if (strich === "") zeige.push([1, "L" + (NETZ[kk] + 1), LFARBE[NETZ[kk]]]);
+      if ((pp_ === 1 && strich === "") || (pp_ === 2 && strich === "'")) zeige.push([2, "N", NFARBE]);
+      zeige.forEach(([nr, txt, fb]) => {
+        const sy = nr === 1 ? -17 : 17;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-wm * DEG);
+        ctx.strokeStyle = fb; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(R + 73, sy); ctx.lineTo(R + 104, sy); ctx.stroke();
+        ctx.restore();
+        const xl = cx + (R + 120) * Math.cos(wm * DEG) + sy * Math.sin(wm * DEG);
+        const yl = cy - (R + 120) * Math.sin(wm * DEG) + sy * Math.cos(wm * DEG);
+        ctx.beginPath(); ctx.arc(xl, yl, 15, 0, 2 * Math.PI);
+        ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = fb; ctx.stroke();
+        ctx.fillStyle = fb; ctx.font = "bold 14px Segoe UI, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(txt, xl, yl + 1);
+      });
+    };
+    PHASEN.forEach((ph, k) => {
+      for (let z = 0; z < pp; z++) spule(ph, ph.achse / pp + z * 360 / pp, z ? "'" : "", strom(k, tSim));
+    });
+
+    // Käfigläufer
+    if ($("chkLaeufer").checked) {
+      const sl = schlupf();
+      const k = Math.min(1, sl / 0.1);          // Stromstärke im Läufer wächst mit dem Schlupf
+      ctx.beginPath(); ctx.arc(cx, cy, R_LAEUFER, 0, 2 * Math.PI);
+      ctx.fillStyle = "#d9dde2"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#8d97a2"; ctx.stroke();
+      // Kurzschlussring angedeutet
+      ctx.beginPath(); ctx.arc(cx, cy, R_LAEUFER - 6, 0, 2 * Math.PI);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#c8873f"; ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1;
+
+      // induzierte Pole des Läufers: 90° hinter den Stator-Südpolen (N), drehen mit dem Feld
+      if ($("chkLpole").checked && k > 0.02) {
+        for (let j = 0; j < 2 * pp; j++) {
+          const mitte = phi + dir() * 90 / pp + j * 180 / pp;
+          const nord = j % 2 === 0;
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R_LAEUFER - 10, -(mitte + 90 / pp) * DEG, -(mitte - 90 / pp) * DEG);
+          ctx.closePath();
+          ctx.fillStyle = nord ? ROT_N : GRUEN_S; ctx.globalAlpha = 0.28 * k; ctx.fill(); ctx.globalAlpha = 1;
+          const [x, y] = pol(cx, cy, 55, mitte);
+          ctx.fillStyle = nord ? ROT_N : GRUEN_S; ctx.globalAlpha = 0.4 + 0.6 * k;
+          ctx.font = "bold 22px Segoe UI, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(nord ? "N" : "S", x, y); ctx.globalAlpha = 1;
+        }
+      }
+
+      // Stäbe mit Stromrichtung (⊗ hinein, ⊙ heraus)
+      const STAEBE = 18;
+      for (let n = 0; n < STAEBE; n++) {
+        const wb = rho + n * 360 / STAEBE;
+        const [x, y] = pol(cx, cy, R_LAEUFER - 20, wb);
+        const iStab = -dir() * Math.cos(pp * (wb - phi) * DEG) * k;   // Strom im Stab
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI);
+        ctx.fillStyle = "#e9b07a"; ctx.fill();
+        ctx.lineWidth = n === 0 ? 3.5 : 1.5; ctx.strokeStyle = n === 0 ? "#222" : "#a0622a"; ctx.stroke();
+        const m = Math.abs(iStab);
+        if (m > 0.12) {
+          ctx.strokeStyle = "#3a2410"; ctx.fillStyle = "#3a2410";
+          if (iStab < 0) {
+            const a = 3 + 3 * m; ctx.lineWidth = 1.2 + 1.6 * m;
+            ctx.beginPath(); ctx.moveTo(x - a, y - a); ctx.lineTo(x + a, y + a);
+            ctx.moveTo(x + a, y - a); ctx.lineTo(x - a, y + a); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(x, y, 1.5 + 2.2 * m, 0, 2 * Math.PI); ctx.fill();
+          }
+        }
+      }
+      // Markierung, damit man die Drehung des Läufers sieht
+      const [mx, my] = pol(cx, cy, R_LAEUFER - 46, rho);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my);
+      ctx.lineWidth = 4; ctx.strokeStyle = "#444"; ctx.lineCap = "round"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI);
+      ctx.fillStyle = "#555"; ctx.fill();
+    }
+
+    // Felder der einzelnen Spulen (Pfeil zur Spule hin bei positivem Strom)
+    const L1 = 72;
+    if ($("chkEinzel").checked) {
+      PHASEN.forEach((ph, k) => {
+        for (let z = 0; z < pp; z++) pfeil(ctx, cx, cy, L1 * strom(k, tSim), ph.achse / pp + z * 360 / pp, ph.farbe, 4);
+      });
+    }
+    // Resultierendes Drehfeld: zeigt zum Südpol des Stators
+    if ($("chkPfeil").checked) {
+      for (let z = 0; z < pp; z++) pfeil(ctx, cx, cy, 1.5 * L1, phi + z * 360 / pp, BLAU_FELD, 7);
+      ctx.fillStyle = BLAU_FELD; ctx.font = "13px Segoe UI, Arial"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    }
+
+    ctx.fillStyle = "#5d6875"; ctx.font = "13px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  }
+
+  // ---------- Diagramm zeichnen ----------
+  function zeichneDiagramm() {
+    const { ctx, w, h } = D;
+    const L = 34, R = w - 12, O = 28, U = h - 30;
+    const ym = (O + U) / 2, A = (U - O) / 2 - 6;
+    ctx.clearRect(0, 0, w, h);
+
+    // Achsen und Raster
+    ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = 1;
+    for (let ms = 0; ms <= 20; ms += 2.5) {
+      const x = L + (R - L) * ms / 20;
+      ctx.beginPath(); ctx.moveTo(x, O); ctx.lineTo(x, U); ctx.stroke();
+    }
+    ctx.strokeStyle = "#555"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, ym); ctx.lineTo(R, ym); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L, O); ctx.lineTo(L, U); ctx.stroke();
+
+    ctx.fillStyle = "#444"; ctx.font = "12px Segoe UI, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let ms = 0; ms <= 20; ms += 5) {
+      ctx.fillText(ms, L + (R - L) * ms / 20, U + 4);
+    }
+    ctx.textAlign = "right"; ctx.fillText("t in ms", R, U + 16);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("+", L - 6, ym - A); ctx.fillText("0", L - 6, ym); ctx.fillText("−", L - 6, ym + A);
+    ctx.save(); ctx.translate(10, ym); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center";
+    ctx.fillText("i", 0, 0); ctx.restore();
+
+    // Kurven
+    PHASEN.forEach((p, k) => {
+      ctx.beginPath();
+      for (let n = 0; n <= 200; n++) {
+        const t = T * n / 200;
+        const x = L + (R - L) * n / 200, y = ym - A * strom(k, t);
+        n ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = p.farbe; ctx.lineWidth = 2.2; ctx.stroke();
+    });
+
+    // Zeitmarke
+    const tp = tSim % T;
+    const xm = L + (R - L) * tp / T;
+    ctx.strokeStyle = BLAU_FELD; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xm, O - 4); ctx.lineTo(xm, U); ctx.stroke();
+    PHASEN.forEach((p, k) => {
+      ctx.beginPath(); ctx.arc(xm, ym - A * strom(k, tp), 5, 0, 2 * Math.PI);
+      ctx.fillStyle = p.farbe; ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    // Legende
+    ctx.font = "bold 12px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    PHASEN.forEach((p, k) => {
+      const x = L + 8 + k * 70;
+      ctx.fillStyle = p.farbe; ctx.fillRect(x, 7, 12, 3);
+      ctx.fillText("i" + p.name + " (L" + (NETZ[k] + 1) + ")", x + 15, 9);
+    });
+  }
+
+  // ---------- Anzeige ----------
+  function anzeige() {
+    const dauer = Number(tempo.value);
+    tempoLabel.firstChild.textContent = "Eine Periode (20 ms) dauert " + dauer + " s ";
+    const pp = polpaare();
+    $("untertitel").textContent = "50 Hz in Zeitlupe · Polpaarzahl p = " + pp;
+    tempoLabel.lastChild.textContent = "";
+    const tp = (tSim % T) * 1000;
+    const faktor = Math.round(dauer / T);
+    $("werte").innerHTML =
+      "Zeit in der Periode: <b>t = " + tp.toFixed(2).replace(".", ",") + " ms</b><br>" +
+      "Drehfeld steht bei: <b>" + ((Math.round(feldWinkel(tSim) / pp) % 360) + 360) % 360 + "°</b><br>" +
+      "Zeitlupe: <b>" + faktor.toLocaleString("de-DE") + "-fach</b> langsamer<br>" +
+      "Drehfeld (in echt): n<sub>s</sub> = f/p · 60 s/min = <b>" + 3000 / pp + " min⁻¹</b><br>" +
+      "Läufer (in echt): n = n<sub>s</sub> · (1 − s) = <b>" + Math.round(3000 / pp * (1 - schlupf())).toLocaleString("de-DE") + " min⁻¹</b><br>" +
+      "Läufer bleibt je Periode <b>" + Math.round(360 / pp * schlupf()) + "°</b> hinter dem Drehfeld zurück";
+    $("schlupfLabel").firstChild.textContent = "Schlupf s = " + Math.round(schlupf() * 100) + " % ";
+  }
+
+  function alles() { zeichneMaschine(); zeichneDiagramm(); anzeige(); }
+
+  // ---------- Schleife ----------
+  function schleife(jetzt) {
+    if (letzte === null) letzte = jetzt;
+    const dt = Math.min((jetzt - letzte) / 1000, 0.1);
+    letzte = jetzt;
+    if (laeuft) zeitWeiter(dt * T / Number(tempo.value));
+    alles();
+    requestAnimationFrame(schleife);
+  }
+
+  // ---------- Bedienung ----------
+  $("btnStart").onclick = () => {
+    laeuft = !laeuft;
+    $("btnStart").textContent = laeuft ? "❚❚ Pause" : "▶ Start";
+  };
+  $("btnSchritt").onclick = () => {
+    laeuft = false; $("btnStart").textContent = "▶ Start";
+    const schritt = T / 12;
+    zeitWeiter((Math.round(tSim / schritt) + 1) * schritt - tSim);
+  };
+  $("btnNull").onclick = () => {
+    laeuft = false; $("btnStart").textContent = "▶ Start"; tSim = 0; rho = 0;
+  };
+
+  function anschlussText() {
+    $("anschluss").innerHTML = PHASEN.map((p, k) => p.name + "1 ← <b>L" + (NETZ[k] + 1) + "</b>").join(", ");
+    $("drehtext").textContent = dir() === 1 ? "Drehrichtung im Uhrzeigersinn ↻ (Rechtslauf)" : "Drehrichtung gegen den Uhrzeigersinn ↺ (Linkslauf)";
+  }
+  $("btnTausch").onclick = () => {
+    NETZ = dir() === 1 ? [2, 1, 0] : [0, 1, 2];
+    $("btnTausch").textContent = dir() === 1 ? "⇄ L1 und L3 tauschen" : "⇄ L1 und L3 zurücktauschen";
+    anschlussText();
+  };
+  anschlussText();
+  requestAnimationFrame(schleife);
+})();
+</script>
+</body>
+</html>
