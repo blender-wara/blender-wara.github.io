@@ -79,11 +79,11 @@ table.fc{border-collapse:collapse;font-size:15px}table.fc td{border:1px solid #9
 <div id="start"><div>
  <h1>Blackout in der Berufsschule</h1>
  <p>Letzter Schultag vor Weihnachten. Plötzlich: <b>Stromausfall!</b> Die Türen sind elektronisch verriegelt. Die Hauptverteilung liegt elf Räume weiter.</p>
- <p>Ihr spielt <b>zu dritt mit drei iPads</b> und bleibt immer im selben Raum. In den <b>Team-Räumen</b> sieht jedes iPad etwas anderes.</p>
+ <p>Ihr spielt <b>zu dritt mit drei Tablets</b> und bleibt immer im selben Raum. In den <b>Team-Räumen</b> sieht jedes Tablet etwas anderes.</p>
  <p style="font-size:14px;color:#9bd;margin:6px 0">Antippen = ansehen oder mitnehmen. Mit dem Finger ziehen = benutzen. Taschenrechner und Tabellenbuch sind erlaubt. Ein Tipp kostet 1 Minute.</p>
- <p style="margin:8px 0 0"><b>Welches iPad ist das?</b> Jeder Buchstabe einmal pro Gruppe:</p>
- <div class="rw"><button onclick="spielStart('A')">iPad A</button><button onclick="spielStart('B')">iPad B</button><button onclick="spielStart('C')">iPad C</button></div>
- <div class="klein">Nur zwei iPads? <button onclick="spielStart('AB')">iPad A + B</button> und <button onclick="spielStart('C')">iPad C</button></div>
+ <p style="margin:8px 0 0"><b>Welches Tablet ist das?</b> Jeder Buchstabe einmal pro Gruppe:</p>
+ <div class="rw"><button onclick="spielStart('A')">Tablet A</button><button onclick="spielStart('B')">Tablet B</button><button onclick="spielStart('C')">Tablet C</button></div>
+ <div class="klein">Nur zwei Tablets? <button onclick="spielStart('AB')">Tablet A + B</button> und <button onclick="spielStart('C')">Tablet C</button></div>
 </div></div>
 <div id="ende" style="display:none"><div>
  <h1>🎄 Licht an!</h1>
@@ -157,7 +157,7 @@ function waehleI(i){
  if(S.sel==="lampeKaputt"&&WID[i]){S.sel=null;widAnwenden(i,"lampe");save();inventar();return}
  S.sel=S.sel===i?null:i;save();inventar();if(S.sel)sag("<b>"+ITEMS[i].n+"</b> in der Hand – tippt an, wo ihr es benutzen wollt.",2400)}
 window.waehle=i=>{$("modal").style.display="none";waehleI(i)};
-/* ---------- Ziehen und Ablegen (iPad) ---------- */
+/* ---------- Ziehen und Ablegen (Tablet) ---------- */
 let zugBlock=false,zug=null;
 function zugZiel(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
  if($("modal").style.display==="flex"){if(!$("box").contains(el))return null;return el.closest("[onclick]")||$("box")}
@@ -404,7 +404,7 @@ function rechenRaum(k,c){return{name:c.name,thema:c.thema,
  <g class="o" data-o="tafel_${k}"><rect x="250" y="60" width="380" height="210" fill="#fafafa" stroke="#90a4ae" stroke-width="10"/><text x="440" y="110" font-size="28" text-anchor="middle" font-weight="bold" fill="#1F4E79">Aufgabe</text><text x="440" y="150" font-size="18" text-anchor="middle" fill="#333">${c.kurz}</text><text x="440" y="235" font-size="15" text-anchor="middle" fill="#777">(antippen)</text>${ok?`<text x="600" y="100" font-size="34" fill="#2e7d32">✔</text>`:""}</g>
  <g class="o" data-o="hinweis_${k}">${c.hinweisBild}</g>${c.extra?c.extra():""}
  ${zurueck(c.zurueck,c.zurueckTxt)}${tuer(840,ok,"zahl","tuer_"+k)}`},
- klick:{["tafel_"+k]:()=>rechenAufgabe(k,c),["hinweis_"+k]:()=>c.hr&&!hat(c.hr)?sag(`Den Hinweis kann nur <b>iPad ${c.hr}</b> lesen.`,3500):modal(`<div class="zettel" style="font-size:18px">${c.hinweis}</div><br><button class="zu" onclick="zu()">Schließen</button>`),
+ klick:{["tafel_"+k]:()=>rechenAufgabe(k,c),["hinweis_"+k]:()=>c.hr&&!hat(c.hr)?sag(`Den Hinweis kann nur <b>Tablet ${c.hr}</b> lesen.`,3500):modal(`<div class="zettel" style="font-size:18px">${c.hinweis}</div><br><button class="zu" onclick="zu()">Schließen</button>`),
   ["tuer_"+k]:()=>{if(S.f[k+"ok"]){geh(c.weiter);return}sag("Die Tür ist verriegelt. Sie öffnet sich, wenn die Aufgabe an der Tafel gelöst ist.",3500)},
   ["geh:"+c.zurueck]:()=>geh(c.zurueck),...(c.klickExtra||{})},
  benutze:{},tipp:c.tipp}}
@@ -423,7 +423,7 @@ const deko={
  pc:()=>`<rect x="40" y="330" width="200" height="20" fill="#78909c"/><rect x="60" y="270" width="70" height="55" rx="4" fill="#263238" stroke="#111" stroke-width="3"/><rect x="140" y="270" width="70" height="55" rx="4" fill="#263238" stroke="#111" stroke-width="3"/><rect x="60" y="350" width="10" height="130" fill="#546e7a"/><rect x="210" y="350" width="10" height="130" fill="#546e7a"/>`,
  lehrer:()=>`<rect x="40" y="360" width="220" height="20" fill="#8d6e4f"/><rect x="50" y="380" width="12" height="100" fill="#5d4330"/><rect x="238" y="380" width="12" height="100" fill="#5d4330"/><rect x="60" y="330" width="60" height="30" fill="#c62828"/><rect x="66" y="322" width="60" height="10" fill="#1565c0"/>`,
  keller:()=>`<rect x="40" y="300" width="170" height="180" fill="#6d4c41" stroke="#3e2723" stroke-width="4"/>${[0,1,2].map(i=>`<rect x="50" y="${312+i*56}" width="150" height="46" fill="#8d6e63"/>`).join("")}<path d="M660 60v80M700 60v120" stroke="#795548" stroke-width="10"/>`};
-/* ===================== Team-Räume (jedes iPad sieht etwas anderes) ===================== */
+/* ===================== Team-Räume (jedes Tablet sieht etwas anderes) ===================== */
 const hat=x=>(S.rolle||"A").includes(x);
 /* Ziehen und Ablegen für Karten/Bausteine in Fenstern: data-zug = Quelle, data-z = Ziel */
 function ziehen(tipp,ablegen){$("box").querySelectorAll("[data-zug]").forEach(el=>{el.onpointerdown=ev=>{ev.preventDefault();const x0=ev.clientX,y0=ev.clientY,id=el.dataset.zug;let geist=null,ziel=null;
@@ -436,9 +436,9 @@ function ziehen(tipp,ablegen){$("box").querySelectorAll("[data-zug]").forEach(el
 const strafe=(s,t)=>{S.strafe+=s;save();sag(t+` <b>+${s} s</b>`,4000)};
 const ZU='<button class="zu" onclick="zu()">Schließen</button>';
 function teamRaum(k,c){return{name:c.name,thema:c.thema,
- svg:()=>{const p=(b,i)=>{const x=235+i*200,m=hat(b),t=c.teile[b];return `<g class="o" data-o="${k}_${b}" ${m?"":'opacity=".45"'}><rect x="${x}" y="92" width="180" height="170" rx="10" fill="${m?"#fafafa":"#90a4ae"}" stroke="${m?"#f2b705":"#455a64"}" stroke-width="7"/><rect x="${x}" y="92" width="180" height="38" rx="8" fill="${m?"#f2b705":"#455a64"}"/><text x="${x+90}" y="119" font-size="20" font-weight="bold" text-anchor="middle" fill="${m?"#111":"#fff"}">iPad ${b}</text>${m?t.bild(x+90,185):`<g transform="translate(${x+90} 185)"><path d="M-14 0v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#263238" stroke-width="6"/><rect x="-22" y="0" width="44" height="32" rx="5" fill="#263238"/></g>`}<text x="${x+90}" y="250" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">${t.n}</text></g>`};
+ svg:()=>{const p=(b,i)=>{const x=235+i*200,m=hat(b),t=c.teile[b];return `<g class="o" data-o="${k}_${b}" ${m?"":'opacity=".45"'}><rect x="${x}" y="92" width="180" height="170" rx="10" fill="${m?"#fafafa":"#90a4ae"}" stroke="${m?"#f2b705":"#455a64"}" stroke-width="7"/><rect x="${x}" y="92" width="180" height="38" rx="8" fill="${m?"#f2b705":"#455a64"}"/><text x="${x+90}" y="119" font-size="20" font-weight="bold" text-anchor="middle" fill="${m?"#111":"#fff"}">Tablet ${b}</text>${m?t.bild(x+90,185):`<g transform="translate(${x+90} 185)"><path d="M-14 0v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#263238" stroke-width="6"/><rect x="-22" y="0" width="44" height="32" rx="5" fill="#263238"/></g>`}<text x="${x+90}" y="250" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">${t.n}</text></g>`};
   return raum(c.w,c.b)+`<text x="525" y="50" font-size="30" font-weight="bold" fill="#f2b705" text-anchor="middle">TEAM-RAUM</text>`+c.deko()+["A","B","C"].map(p).join("")+zurueck(c.zurueck,c.zurueckTxt)+tuer(840,S.f[k+"ok"],"zahl","tuer_"+k)},
- klick:{...Object.fromEntries(["A","B","C"].map(b=>[k+"_"+b,()=>hat(b)?c.teile[b].auf():sag(`Das sieht nur <b>iPad ${b}</b>.`,3000)])),
+ klick:{...Object.fromEntries(["A","B","C"].map(b=>[k+"_"+b,()=>hat(b)?c.teile[b].auf():sag(`Das sieht nur <b>Tablet ${b}</b>.`,3000)])),
   ["tuer_"+k]:()=>{if(S.f[k+"ok"]){geh(c.weiter);return}schloss(c.tuerTxt,3,H(c.code),()=>{S.f[k+"ok"]=1;save();zu();sag("Die Tür öffnet sich.")},`<p style="font-size:15px;margin:4px 0">${c.codeTxt}</p>`)}},
  benutze:{},tipp:c.tipp}}
 
@@ -458,7 +458,7 @@ const TK={1:"Außenleiter L1",2:"Isolationsfehler im Gerät",3:"Metallgehäuse",
 const TR={A:{k:[6,1,8],z:"1. Ziffer",d:"4"},B:{k:[9,3,4],z:"2. Ziffer",d:"8"},C:{k:[5,7,2],z:"3. Ziffer",d:"6"}};
 function karten(b){S.tp=S.tp||{};const p=S.tp[b]=S.tp[b]||{},ok=S.f["t2"+b],r=TR[b];
  const kt=n=>`<div class="karte${S.tks===n?" gew":""}" lang="de" ${ok?"":`data-zug="${n}"`}>${TK[n]}</div>`;
- modal(`<h3>iPad ${b}: Drei Karten vom Stromweg</h3><p style="margin:2px 0;font-size:15px">Eine Person berührt mit der Hand eine defekte Waschmaschine und steht barfuß auf dem Boden. Durch welche Stationen fließt der Fehlerstrom? <b>Zusammen habt ihr neun Karten.</b> Einigt euch auf die Reihenfolge und zieht eure drei Karten auf die richtigen Plätze. Die Plätze der anderen bleiben leer.</p>
+ modal(`<h3>Tablet ${b}: Drei Karten vom Stromweg</h3><p style="margin:2px 0;font-size:15px">Eine Person berührt mit der Hand eine defekte Waschmaschine und steht barfuß auf dem Boden. Durch welche Stationen fließt der Fehlerstrom? <b>Zusammen habt ihr neun Karten.</b> Einigt euch auf die Reihenfolge und zieht eure drei Karten auf die richtigen Plätze. Die Plätze der anderen bleiben leer.</p>
  <div class="fach">${[1,2,3,4,5,6,7,8,9].map(i=>{const n=Object.keys(p).find(q=>p[q]===i);return `<div class="z" data-z="${i}">${n?kt(+n):`<div style="height:69px"></div>`}<b>${i}</b></div>`}).join("")}</div>
  <div style="display:flex;justify-content:space-between;font-size:13px;color:#456;margin-top:-8px"><span>◀ Netz</span><span>zurück zum Transformator ▶</span></div>
  <div class="stapel" data-z="0">${r.k.filter(n=>!p[n]).map(kt).join("")}</div>
@@ -495,13 +495,13 @@ t1:teamRaum("t1",{name:"3 · Reparaturwerkstatt",thema:"Team-Raum · Fehlersuche
   B:{n:"Messwerte",bild:BI.liste,auf:()=>modal(`<h3>Messwerte an den defekten Geräten</h3><table class="fc" style="font-size:20px;background:#fff">${[["Gerät","Messung"],["Gerät 1","U<sub>1</sub> = 0 V &nbsp; U<sub>2</sub> = 24 V &nbsp; U<sub>3</sub> = 0 V"],["Gerät 2","I<sub>ges</sub> = 80 mA"],["Gerät 3","I<sub>ges</sub> = 300 mA"]].map((z,i)=>`<tr${i?"":' style="background:#1F4E79;color:#fff;font-weight:bold"'}><td style="padding:9px 18px;text-align:left">${z[0]}</td><td style="padding:9px 18px;text-align:left">${z[1]}</td></tr>`).join("")}</table><p style="font-size:16px">Alle Geräte liegen an 24 V.</p>${ZU}`)},
   C:{n:"Reparaturauftrag",bild:BI.karten,auf:()=>auftrag()}},
  tipp:"Gerät 1: In einer Reihenschaltung liegt an einer Unterbrechung die ganze Spannung. Gerät 2: Berechnet R = 24 V / 80 mA und vergleicht mit der Summe der Widerstände. Welcher fehlt? Gerät 3: Berechnet den Strom durch jeden Widerstand. Welcher Teilstrom fehlt im Gesamtstrom?"}),
-t3:teamRaum("t3",{name:"7 · Bauteillager",thema:"Team-Raum · Wer ist wer?",w:"#2a2430",b:"#3a3242",zurueck:"r12",zurueckTxt:"Technikraum",weiter:"r2",tuerTxt:"Tür zum Elektrolabor",code:"725",codeTxt:"Der Code erscheint auf iPad A, wenn alle vier Widerstände richtig stecken.",
+t3:teamRaum("t3",{name:"7 · Bauteillager",thema:"Team-Raum · Wer ist wer?",w:"#2a2430",b:"#3a3242",zurueck:"r12",zurueckTxt:"Technikraum",weiter:"r2",tuerTxt:"Tür zum Elektrolabor",code:"725",codeTxt:"Der Code erscheint auf Tablet A, wenn alle vier Widerstände richtig stecken.",
  deko:()=>`<rect x="240" y="300" width="560" height="178" fill="#5d4037" stroke="#3e2723" stroke-width="5"/>${[0,1].map(r=>[0,1,2,3,4,5].map(i=>`<rect x="${254+i*91}" y="${314+r*82}" width="78" height="68" fill="${["#90a4ae","#a1887f","#80cbc4"][(i+r)%3]}" stroke="#263238" stroke-width="3"/><rect x="${274+i*91}" y="${342+r*82}" width="38" height="14" fill="#fff"/>`).join("")).join("")}`,
  teile:{A:{n:"Bauteilkiste",bild:BI.kiste,auf:()=>sockel()},
   B:{n:"Schaltplan",bild:BI.plan,auf:()=>modal(`<h3>Schaltplan</h3><p style="font-size:15px;margin:2px 0">Die Werte von R<sub>1</sub> bis R<sub>4</sub> fehlen.</p>${plan("D13",680)}<br>${ZU}`)},
   C:{n:"Messprotokoll",bild:BI.liste,auf:()=>modal(`<h3>Messprotokoll</h3><table class="fc" style="font-size:20px;background:#fff">${[["Messung","Wert"],["Gesamtstrom I<sub>ges</sub>","60 mA"],["Spannung an R<sub>1</sub>","6 V"],["Spannung an R<sub>4</sub>","12 V"],["Strom durch R<sub>3</sub>","20 mA"]].map((z,i)=>`<tr${i?"":' style="background:#1F4E79;color:#fff;font-weight:bold"'}><td style="padding:8px 18px;text-align:left">${z[0]}</td><td style="padding:8px 18px">${z[1]}</td></tr>`).join("")}</table><p style="font-size:15px">Der Rest wurde nicht gemessen. Den müsst ihr mit dem Schaltplan ausrechnen.</p>${ZU}`)}},
  tipp:"R1 = 6 V / 60 mA. R4 = 12 V / 60 mA. An R2 und R3 liegt die gleiche Spannung: 30 V − 6 V − 12 V = 12 V. R3 = 12 V / 20 mA. Durch R2 fließt der Rest: 60 mA − 20 mA = 40 mA."}),
-t2:teamRaum("t2",{name:"10 · Sanitätsraum",thema:"Team-Raum · Weg des Fehlerstroms",w:"#24302b",b:"#36453e",zurueck:"r9",zurueckTxt:"Batterieraum",weiter:"r10",tuerTxt:"Tür zum Hausmeisterbüro",code:"486",codeTxt:"Jedes iPad liefert eine Ziffer.",
+t2:teamRaum("t2",{name:"10 · Sanitätsraum",thema:"Team-Raum · Weg des Fehlerstroms",w:"#24302b",b:"#36453e",zurueck:"r9",zurueckTxt:"Batterieraum",weiter:"r10",tuerTxt:"Tür zum Hausmeisterbüro",code:"486",codeTxt:"Jedes Tablet liefert eine Ziffer.",
  deko:()=>`<rect x="330" y="330" width="130" height="150" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="4"/><circle cx="395" cy="412" r="42" fill="#90a4ae" stroke="#455a64" stroke-width="6"/><rect x="342" y="340" width="60" height="16" fill="#b0bec5"/><path d="M440 338l-10 16h12l-10 18" stroke="#ff6d00" stroke-width="4" fill="none"/><circle cx="560" cy="316" r="22" fill="#ffcc80"/><path d="M560 338v74M560 356L462 372M560 356l26 48M560 412l-20 62M560 412l22 62" stroke="#ffcc80" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M560 340v66" stroke="#1565c0" stroke-width="26" stroke-linecap="round"/><rect x="680" y="350" width="90" height="70" rx="6" fill="#fff" stroke="#b71c1c" stroke-width="4"/><path d="M725 362v46M702 385h46" stroke="#c62828" stroke-width="13"/>`,
  teile:Object.fromEntries(["A","B","C"].map(b=>[b,{n:"Drei Karten",bild:BI.karten,auf:()=>karten(b)}])),
  tipp:"Beginnt beim Netz: Außenleiter, dann der Fehler im Gerät, dann das Gehäuse. Danach kommt der Übergang zur Hand und der Weg durch den Körper von oben nach unten. Am Ende der Übergang der Füße und das Erdreich."})};
@@ -870,9 +870,9 @@ $("tippbtn").onclick=()=>{const zeig=()=>modal(`<h3>💡 Tipp: ${R[S.raum].name}
 $("kofferbtn").onclick=()=>koffer();
 $("kartebtn").onclick=()=>{const rs=["r1","r3","t1","r6","r11","r12","t3","r2","r9","t2","r10","r4"];
  modal(`<h3>🗺 Gebäudeplan</h3><p style="font-size:14px">Antippen = in einen schon besuchten Raum gehen.</p>${rs.map(r=>S.besucht[r]?`<button onclick="zu();geh('${r}')">${R[r].name}<br><small>${R[r].thema}</small></button>`:`<button class="zu" disabled>${R[r].name.split("·")[0]}· ???</button>`).join("<br>")}<br><button class="zu" onclick="zu()">Schließen</button><button class="zu" onclick="lehrkraft()">🔑 Lehrkraft</button>`)};
-window.lehrkraft=()=>{const m=()=>modal(`<h3>🔑 Lehrkraft</h3><p>Alle Räume sind im Plan freigeschaltet. Rolle dieses iPads ändern:</p>${["A","B","C","AB","ABC"].map(r=>`<button onclick="setzRolle('${r}');zu()">${r.split("").join(" + ")}</button>`).join("")}<br><button class="zu" onclick="zu()">Schließen</button>`);
+window.lehrkraft=()=>{const m=()=>modal(`<h3>🔑 Lehrkraft</h3><p>Alle Räume sind im Plan freigeschaltet. Rolle dieses Tablets ändern:</p>${["A","B","C","AB","ABC"].map(r=>`<button onclick="setzRolle('${r}');zu()">${r.split("").join(" + ")}</button>`).join("")}<br><button class="zu" onclick="zu()">Schließen</button>`);
  if(S.lk){m();return}schloss("Lehrkraft",4,H("2212"),()=>{S.lk=1;["r1","r3","t1","r6","r11","r12","t3","r2","r9","t2","r10","r4"].forEach(r=>S.besucht[r]=1);S.f.mm=1;if(!S.inv.includes("messleitungen"))S.inv.push("messleitungen");save();$("box").onclick=null;m()})};
-window.setzRolle=r=>{S.rolle=r;const e=$("rolle");e.style.display="block";e.textContent="iPad "+r.split("").join(" + ");$("top").style.setProperty("padding-right",e.offsetWidth+22+"px","important")};
+window.setzRolle=r=>{S.rolle=r;const e=$("rolle");e.style.display="block";e.textContent="Tablet "+r.split("").join(" + ");$("top").style.setProperty("padding-right",e.offsetWidth+22+"px","important")};
 window.spielStart=r=>{setzRolle(r);if(!S.start)S.start=Date.now();save();$("start").style.display="none";zeichne();blinken();sag("<b>"+R[S.raum].name+"</b><br><small>"+R[S.raum].thema+"</small>",2600)};
 if(S.start)$("start").style.display="none";
 if(S.fertig){$("endzeit").textContent=fmt(S.endzeit||0);$("ende").style.display="flex"}

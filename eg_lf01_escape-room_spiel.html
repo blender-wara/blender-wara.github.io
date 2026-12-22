@@ -145,7 +145,7 @@ function waehleI(i){
  if(S.sel==="lampeKaputt"&&WID[i]){S.sel=null;widAnwenden(i,"lampe");save();inventar();return}
  S.sel=S.sel===i?null:i;save();inventar();if(S.sel)sag("<b>"+ITEMS[i].n+"</b> in der Hand – tippt an, wo ihr es benutzen wollt.",2400)}
 window.waehle=i=>{$("modal").style.display="none";waehleI(i)};
-/* ---------- Ziehen und Ablegen (iPad) ---------- */
+/* ---------- Ziehen und Ablegen (Tablet) ---------- */
 let zugBlock=false,zug=null;
 function zugZiel(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
  if($("modal").style.display==="flex"){if(!$("box").contains(el))return null;return el.closest("[onclick]")||$("box")}
